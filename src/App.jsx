@@ -1,5 +1,10 @@
+import { Route, Routes, useLocation, Navigate } from "react-router-dom";
 
-import { Route, Routes, useLocation } from "react-router-dom";
+//admin
+import AdminLayout from "./admin/layouts/AdminLayout";
+import Dashboard from "./admin/pages/Dashboard";
+import Properties from "./admin/pages/Properties";
+import AddProperty from "./admin/pages/AddProperty";
 
 // Layout Components
 import SideBar from "./Component/common/SideBar";
@@ -42,9 +47,7 @@ function AppLayout({ children, fillScreen = false }) {
 
       <main
         className={`min-w-0 flex-1 ${
-          fillScreen
-            ? "flex h-full min-h-0 flex-col lg:overflow-hidden"
-            : ""
+          fillScreen ? "flex h-full min-h-0 flex-col lg:overflow-hidden" : ""
         }`}
       >
         {children}
@@ -59,12 +62,11 @@ function AppLayout({ children, fillScreen = false }) {
 
 function App() {
   const location = useLocation();
-  const isLoginPage = location.pathname === "/login";
-
+  const hideNavbar =
+    location.pathname === "/login" || location.pathname.startsWith("/admin");
   return (
     <div className="min-h-screen">
-      {!isLoginPage && <NavBar />}
-
+      {!hideNavbar && <NavBar />}
       <Routes>
         <Route
           path="/"
@@ -84,10 +86,7 @@ function App() {
           }
         />
 
-        <Route
-          path="/findALocalAgent"
-          element={<FindLocalAgent />}
-        />
+        <Route path="/findALocalAgent" element={<FindLocalAgent />} />
 
         <Route
           path="/findAnAgent"
@@ -163,6 +162,13 @@ function App() {
             </AppLayout>
           }
         />
+        {/* Admin Routes */}
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<Dashboard />} />
+          <Route path="properties" element={<Properties />} />
+          <Route path="add-property" element={<AddProperty />} />
+        </Route>
       </Routes>
     </div>
   );
