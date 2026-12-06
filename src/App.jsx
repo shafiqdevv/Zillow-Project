@@ -26,6 +26,7 @@ import FindRentals from "./Pages/FindRentals";
 // Partner Pages
 import PartnerWithZillow from "./Pages/PartnerWithZillow";
 import EditProperty from "./admin/pages/EditProperty";
+import Inquiries from "./admin/pages/Inquiries";
 
 function AppLayout({ children, fillScreen = false }) {
   return (
@@ -170,6 +171,7 @@ function App() {
           <Route path="properties" element={<Properties />} />
           <Route path="add-property" element={<AddProperty />} />
           <Route path="edit-property/:id" element={<EditProperty />} />
+          <Route path="inquiries" element={<Inquiries />} />
         </Route>
       </Routes>
     </div>
