@@ -38,9 +38,9 @@ const menuItems = [
   },
 ];
 
-function Sidebar() {
+function Sidebar({onNavigate}) {
   return (
-    <aside className="w-64 min-h-screen bg-slate-900 text-white flex flex-col">
+    <aside className="fixed top-0 w-64 min-h-screen bg-slate-900 text-white flex flex-col">
       
       {/* Logo */}
       <div className="px-6 py-5 border-b border-slate-700">
@@ -64,6 +64,7 @@ function Sidebar() {
               <NavLink
                 key={item.path}
                 to={item.path}
+                onClick={onNavigate}
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-3 py-3 rounded-lg transition ${
                     isActive

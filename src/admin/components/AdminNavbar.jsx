@@ -1,19 +1,26 @@
 
-import { Search, Bell, UserCircle } from "lucide-react";
+import { Search, Bell, UserCircle, Menu } from "lucide-react";
 
-function AdminNavbar() {
+function AdminNavbar({ onMenuClick }) {
   return (
-    <header className="h-16 bg-white border-b border-gray-200 px-6 flex items-center justify-between">
+    <header className="h-16 bg-white border-b border-gray-200 px-3 sm:px-6 flex items-center justify-between">
 
       {/* Left Side */}
-      <div>
-        <h2 className="text-lg font-semibold text-gray-800">
+      <div className="flex items-center min-w-0">
+        <button
+          onClick={onMenuClick}
+          className="mr-3 rounded-lg p-2 text-gray-600 hover:bg-gray-100 lg:hidden"
+        >
+          <Menu size={22} />
+        </button>
+
+        <h2 className="text-base sm:text-lg font-semibold text-gray-800">
           Admin Panel
         </h2>
       </div>
 
       {/* Right Side */}
-      <div className="flex items-center gap-5">
+      <div className="flex items-center gap-3 sm:gap-5">
 
         {/* Search */}
         <button className="text-gray-500 hover:text-blue-600">
@@ -27,10 +34,10 @@ function AdminNavbar() {
         </button>
 
         {/* Admin Profile */}
-        <div className="flex items-center gap-2 border-l pl-5">
-          <UserCircle size={30} className="text-gray-500" />
+        <div className="flex items-center gap-2 border-l pl-3 sm:pl-5">
+          <UserCircle size={28} className="text-gray-500" />
 
-          <div>
+          <div className="hidden sm:block">
             <p className="text-sm font-semibold text-gray-800">
               Admin
             </p>
