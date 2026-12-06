@@ -27,6 +27,7 @@ import FindRentals from "./Pages/FindRentals";
 import PartnerWithZillow from "./Pages/PartnerWithZillow";
 import EditProperty from "./admin/pages/EditProperty";
 import Inquiries from "./admin/pages/Inquiries";
+import { Users } from "lucide-react";
 
 function AppLayout({ children, fillScreen = false }) {
   return (
@@ -172,6 +173,7 @@ function App() {
           <Route path="add-property" element={<AddProperty />} />
           <Route path="edit-property/:id" element={<EditProperty />} />
           <Route path="inquiries" element={<Inquiries />} />
+          <Route path="users" element={<Users />} />
         </Route>
       </Routes>
     </div>
