@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
 
     "core",
+    "apps.properties",
     "rest_framework",
     "rest_framework_simplejwt",
     "corsheaders",
