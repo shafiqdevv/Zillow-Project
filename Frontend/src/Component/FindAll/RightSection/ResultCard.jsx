@@ -2,31 +2,40 @@
 import { useState } from "react";
 
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Pagination, Navigation } from "swiper/modules";
+import { Pagination } from "swiper/modules";
 
 import {
   FaHeart,
   FaRegHeart,
   FaEllipsisH,
+  FaChevronLeft,
+  FaChevronRight,
 } from "react-icons/fa";
 
 import "swiper/css";
 import "swiper/css/pagination";
-import "swiper/css/navigation";
 
 function ResultCard({
-  images = [],
+  // Django fields
+  image,
+  bedrooms,
+  bathrooms,
+  area,
+  property_type,
+  zip_code,
+  status,
+
+  // Main property fields
   price,
-  originalPrice,
-  discount,
   address,
   city,
-  state,
-  zipCode,
-  propertyType,
-  beds,
-  baths,
-  sqft,
+  description,
+  created_at,
+
+  // Optional frontend fields
+  images,
+  originalPrice,
+  discount,
   amenities = [],
   availableDate,
   listedAgo,
@@ -39,94 +48,160 @@ function ResultCard({
 }) {
   const [isFavorite, setIsFavorite] = useState(false);
   const [showMore, setShowMore] = useState(false);
+  const [swiperInstance, setSwiperInstance] = useState(null);
 
-  const validImages = images.filter(
-    (image) => image && !image.includes("/.jpg")
-  );
+  // Support both single and multiple images
+  const propertyImages = images?.length
+    ? images
+    : image
+      ? [image]
+      : [];
 
-  const formatPrice = (value) =>
-    value == null
-      ? ""
-      : `$${Number(value).toLocaleString("en-US")}`;
+  const validImages = propertyImages.filter(function (imageUrl) {
+    return (
+      typeof imageUrl === "string" &&
+      imageUrl.trim() !== "" &&
+      !imageUrl.includes("/.jpg")
+    );
+  });
+
+  // Format price
+  function formatPrice(value) {
+    if (value == null || value === "") return "";
+
+    return `$${Number(value).toLocaleString("en-US")}`;
+  }
+
+  // Format property type
+  function formatPropertyType(value) {
+    if (!value) return "Property";
+
+    return value
+      .replaceAll("_", " ")
+      .replace(/\b\w/g, function (letter) {
+        return letter.toUpperCase();
+      });
+  }
+
+  // Format property status
+  function getStatusLabel(value) {
+    const labels = {
+      for_sale: "For Sale",
+      for_rent: "For Rent",
+      sold: "Sold",
+      rented: "Rented",
+    };
+
+    return labels[value] || value;
+  }
+
+  const propertyType = formatPropertyType(property_type);
+  const statusLabel = getStatusLabel(status);
 
   return (
-    <div className="group w-full overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-shadow duration-300 hover:shadow-lg">
+    <div className="group w-full overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
 
       {/* Image Section */}
-      <div className="relative h-[210px] w-full overflow-hidden">
+      <div className="group/image relative h-[210px] w-full overflow-hidden bg-gray-100">
 
-        <Swiper
-          modules={[Pagination, Navigation]}
-          slidesPerView={1}
-          pagination={{ clickable: true }}
-          navigation={{
-            nextEl: ".swiper-button-next-custom",
-            prevEl: ".swiper-button-prev-custom",
-          }}
-          className="result-swiper h-full w-full"
-        >
-          {validImages.map((image, index) => (
-            <SwiperSlide key={index}>
-              <img
-                src={image}
-                alt={`${propertyType || "Property"} ${index + 1}`}
-                className="h-full w-full object-cover"
-              />
-            </SwiperSlide>
-          ))}
+        {validImages.length > 0 ? (
+          <Swiper
+            modules={[Pagination]}
+            slidesPerView={1}
+            pagination={{ clickable: true }}
+            loop={validImages.length > 1}
+            onSwiper={setSwiperInstance}
+            className="result-swiper h-full w-full"
+          >
+            {validImages.map(function (imageUrl, index) {
+              return (
+                <SwiperSlide key={index}>
+                  <img
+                    src={imageUrl}
+                    alt={`${propertyType} ${index + 1}`}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover/image:scale-105"
+                    loading="lazy"
+                  />
+                </SwiperSlide>
+              );
+            })}
+          </Swiper>
+        ) : (
+          <div className="flex h-full items-center justify-center text-sm font-medium text-gray-400">
+            No image available
+          </div>
+        )}
 
-          {/* Previous Button */}
+        {/* Previous Image Button */}
+        {validImages.length > 1 && (
           <button
-            className="swiper-button-prev-custom absolute left-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-gray-800 opacity-0 shadow-md transition-all duration-200 hover:bg-white group-hover:opacity-100"
+            type="button"
+            onClick={function () {
+              swiperInstance?.slidePrev();
+            }}
             aria-label="Previous image"
-            type="button"
+            className="absolute left-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-gray-800 opacity-0 shadow-md transition-all duration-300 hover:scale-110 hover:bg-white group-hover/image:opacity-100 focus-visible:opacity-100"
           >
-            ❮
+            <FaChevronLeft size={14} />
           </button>
+        )}
 
-          {/* Next Button */}
+        {/* Next Image Button */}
+        {validImages.length > 1 && (
           <button
-            className="swiper-button-next-custom absolute right-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-gray-800 opacity-0 shadow-md transition-all duration-200 hover:bg-white group-hover:opacity-100"
-            aria-label="Next image"
             type="button"
+            onClick={function () {
+              swiperInstance?.slideNext();
+            }}
+            aria-label="Next image"
+            className="absolute right-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-gray-800 opacity-0 shadow-md transition-all duration-300 hover:scale-110 hover:bg-white group-hover/image:opacity-100 focus-visible:opacity-100"
           >
-            ❯
+            <FaChevronRight size={14} />
           </button>
-        </Swiper>
+        )}
 
         {/* Top Badges */}
-        <div className="absolute left-3 top-3 z-10 flex items-center gap-1.5">
+        <div className="absolute left-3 top-3 z-10 flex flex-wrap items-center gap-1.5">
 
-          {propertyType && (
-            <span className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-gray-800 shadow-sm">
+          {property_type && (
+            <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-gray-800 shadow">
               {propertyType}
             </span>
           )}
 
+          {status && (
+            <span className="rounded-full bg-blue-700 px-3 py-1 text-xs font-bold text-white shadow">
+              {statusLabel}
+            </span>
+          )}
+
           {(offerLabel || isNew) && (
-            <span className="rounded-full bg-blue-700 px-2.5 py-1 text-xs font-bold text-white shadow-sm">
+            <span className="rounded-full bg-green-600 px-3 py-1 text-xs font-bold text-white shadow">
               {offerLabel || "New Listing"}
             </span>
           )}
 
         </div>
 
-        {/* Favorite */}
+        {/* Favorite Button */}
         <button
-          onClick={() => setIsFavorite(!isFavorite)}
+          type="button"
+          onClick={function () {
+            setIsFavorite(!isFavorite);
+          }}
           aria-label="Toggle favorite"
-          className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/20 text-white backdrop-blur-sm transition hover:bg-black/40"
+          className="absolute right-3 top-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur-sm transition hover:scale-110 hover:bg-black/50"
         >
           {isFavorite ? (
-            <FaHeart size={25} className="text-red-500" />
+            <FaHeart size={23} className="text-red-500" />
           ) : (
-            <FaRegHeart size={27} />
+            <FaRegHeart size={24} />
           )}
         </button>
 
         {/* Featured Badge */}
         {isFeatured && (
-          <span className="absolute bottom-3 left-3 z-10 rounded-md bg-white/95 px-2 py-1 text-xs font-bold text-gray-800 shadow">
+          <span className="absolute bottom-3 left-3 z-10 rounded-md bg-white/95 px-3 py-1 text-xs font-bold text-gray-800 shadow">
             Featured
           </span>
         )}
@@ -134,16 +209,15 @@ function ResultCard({
       </div>
 
       {/* Content Section */}
-      <div className="p-3.5">
+      <div className="p-4">
 
-        {/* Price + More */}
+        {/* Price and More */}
         <div className="flex items-center justify-between gap-2">
 
           <div className="flex flex-wrap items-center gap-2">
 
             <strong className="text-[22px] font-extrabold tracking-tight text-gray-950">
               {formatPrice(price)}
-              {price != null && "+"}
             </strong>
 
             {originalPrice && (
@@ -152,14 +226,13 @@ function ResultCard({
               </span>
             )}
 
-            <span className="text-xs text-gray-600">
-              Fees may apply
-            </span>
-
           </div>
 
           <button
-            onClick={() => setShowMore(!showMore)}
+            type="button"
+            onClick={function () {
+              setShowMore(!showMore);
+            }}
             aria-label="More property details"
             className="shrink-0 rounded-full p-2 text-blue-700 transition hover:bg-blue-50"
           >
@@ -176,35 +249,35 @@ function ResultCard({
         )}
 
         {/* Address */}
-        <div className="mt-1 truncate text-sm font-medium text-gray-600">
-          {address}, {city}, {state} {zipCode}
+        <div className="mt-2 truncate text-sm font-medium text-gray-600">
+          {[address, city, zip_code].filter(Boolean).join(", ")}
         </div>
 
         {/* Property Features */}
         <div className="mt-3 flex flex-wrap gap-2">
 
-          {beds != null && (
+          {bedrooms != null && (
             <span className="rounded-lg bg-gray-100 px-3 py-1.5 text-xs font-bold text-gray-800">
-              {beds} bd
+              {bedrooms} bd
             </span>
           )}
 
-          {baths != null && (
+          {bathrooms != null && (
             <span className="rounded-lg bg-gray-100 px-3 py-1.5 text-xs font-bold text-gray-800">
-              {baths} ba
+              {bathrooms} ba
             </span>
           )}
 
-          {sqft != null && (
+          {area != null && (
             <span className="rounded-lg bg-gray-100 px-3 py-1.5 text-xs font-bold text-gray-800">
-              {sqft.toLocaleString("en-US")} sqft
+              {Number(area).toLocaleString("en-US")} sqft
             </span>
           )}
 
         </div>
 
         {/* Amenities */}
-        {amenities.length > 0 && (
+        {Array.isArray(amenities) && amenities.length > 0 && (
           <div className="mt-3 flex items-center gap-1.5 truncate text-xs text-gray-700">
 
             <span className="font-bold">
@@ -214,9 +287,7 @@ function ResultCard({
             {amenities.length > 1 && (
               <>
                 <span className="text-gray-400">•</span>
-                <span className="truncate">
-                  {amenities.length - 1} more amenities
-                </span>
+                <span>{amenities.length - 1} more amenities</span>
               </>
             )}
 
@@ -227,6 +298,12 @@ function ResultCard({
         {showMore && (
           <div className="mt-3 space-y-2 rounded-lg bg-gray-50 p-3 text-xs text-gray-700">
 
+            {description && (
+              <p>
+                <strong>Description:</strong> {description}
+              </p>
+            )}
+
             {availableDate && (
               <p>
                 <strong>Available:</strong> {availableDate}
@@ -236,6 +313,13 @@ function ResultCard({
             {listedAgo && (
               <p>
                 <strong>Listed:</strong> {listedAgo}
+              </p>
+            )}
+
+            {created_at && (
+              <p>
+                <strong>Created:</strong>{" "}
+                {new Date(created_at).toLocaleDateString()}
               </p>
             )}
 
@@ -256,8 +340,13 @@ function ResultCard({
 
         {/* Availability */}
         <button
-          onClick={() => onCheckAvailability?.()}
-          className="mt-3 w-full rounded-xl bg-blue-700 py-3 text-sm font-bold text-white transition duration-200 hover:bg-blue-800 active:scale-[0.98]"
+          type="button"
+          onClick={function () {
+            if (onCheckAvailability) {
+              onCheckAvailability();
+            }
+          }}
+          className="mt-4 w-full rounded-xl bg-blue-700 py-3 text-sm font-bold text-white transition duration-200 hover:bg-blue-800 active:scale-[0.98]"
         >
           Check availability
         </button>

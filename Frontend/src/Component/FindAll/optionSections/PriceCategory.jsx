@@ -1,20 +1,29 @@
 
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import useClickOutside from "../../../Hooks/useClickOutside";
 
-function PriceCategory() {
+function PriceCategory({ activeType, onApply }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [minPrice, setMinPrice] = useState(0);
-  const [maxPrice, setMaxPrice] = useState(10000);
 
-  // click outside for closing dropdown
+  const maxLimit = activeType === "rent" ? 10000 : 1000000;
+
+  const [minPrice, setMinPrice] = useState(0);
+  const [maxPrice, setMaxPrice] = useState(maxLimit);
+
   const dropdownRef = useRef(null);
-  function closeDropdown(){
-    setIsOpen(false)
+
+  function closeDropdown() {
+    setIsOpen(false);
   }
-  useClickOutside(dropdownRef,closeDropdown);
-  
+
+  useClickOutside(dropdownRef, closeDropdown);
+
+  // Reset the price range when switching between Buy, Rent and Sold
+  useEffect(function () {
+    setMinPrice(0);
+    setMaxPrice(maxLimit);
+  }, [maxLimit]);
 
   const histogram = [
     4, 8, 13, 25, 40, 55, 62, 75, 90, 100,
@@ -24,31 +33,54 @@ function PriceCategory() {
     7, 5, 3, 2, 1
   ];
 
-  const handleMinChange = (value) => {
+  function handleMinChange(value) {
+    const number = Number(value);
+
     setMinPrice(
-      Math.max(0, Math.min(Number(value), maxPrice - 100))
+      Math.max(0, Math.min(number, maxPrice - 100))
     );
-  };
+  }
 
-  const handleMaxChange = (value) => {
+  function handleMaxChange(value) {
+    const number = Number(value);
+
     setMaxPrice(
-      Math.min(10000, Math.max(Number(value), minPrice + 100))
+      Math.min(maxLimit, Math.max(number, minPrice + 100))
     );
-  };
+  }
 
-  const handleApply = () => {
+  function handleApply() {
+    if (onApply) {
+      onApply({
+        min_price: minPrice > 0 ? minPrice : "",
+        max_price: maxPrice < maxLimit ? maxPrice : "",
+      });
+    }
+
     setIsOpen(false);
-  };
+  }
 
-  const minPercent = (minPrice / 10000) * 100;
-  const maxPercent = (maxPrice / 10000) * 100;
+  function handleReset() {
+    setMinPrice(0);
+    setMaxPrice(maxLimit);
+  }
+
+  function formatPrice(value) {
+    return "$" + Number(value).toLocaleString("en-US");
+  }
+
+  const minPercent = (minPrice / maxLimit) * 100;
+  const maxPercent = (maxPrice / maxLimit) * 100;
 
   return (
     <div ref={dropdownRef} className="relative w-fit">
 
       {/* Filter Button */}
       <button
-        onClick={() => setIsOpen(!isOpen)}
+        type="button"
+        onClick={function () {
+          setIsOpen(!isOpen);
+        }}
         className={`flex h-10 min-w-30 items-center justify-center gap-2 rounded-xl border-2 font-semibold ${
           isOpen
             ? "border-[#0054E8] bg-blue-50"
@@ -58,9 +90,9 @@ function PriceCategory() {
         Price
 
         {isOpen ? (
-          <ChevronUp size={22} strokeWidth={2.5}/>
+          <ChevronUp size={22} strokeWidth={2.5} />
         ) : (
-          <ChevronDown size={22} strokeWidth={2.5}/>
+          <ChevronDown size={22} strokeWidth={2.5} />
         )}
       </button>
 
@@ -79,7 +111,7 @@ function PriceCategory() {
 
             {/* Histogram */}
             <div className="flex h-[65px] items-end gap-[2px]">
-              {histogram.map((height, index) => {
+              {histogram.map(function (height, index) {
                 const position =
                   ((index + 0.5) / histogram.length) * 100;
 
@@ -99,42 +131,44 @@ function PriceCategory() {
               })}
             </div>
 
-            {/* Slider - Separate Space */}
-            <div className="relative h-7 ">
+            {/* Dual Range Slider */}
+            <div className="relative h-7">
 
-              {/* Background Track */}
               <div className="absolute left-3 right-3 top-1/2 h-[4px] -translate-y-1/2 rounded-full bg-gray-300" />
 
-              {/* Active Track */}
               <div
                 className="absolute top-1/2 h-[4px] -translate-y-1/2 rounded-full bg-[#004FE8]"
                 style={{
-                  left: `calc(12px + (100% - 24px) * ${minPrice / 10000})`,
-                  right: `calc(12px + (100% - 24px) * ${1 - maxPrice / 10000})`,
+                  left: `calc(12px + (100% - 24px) * ${minPrice / maxLimit})`,
+                  right: `calc(12px + (100% - 24px) * ${1 - maxPrice / maxLimit})`,
                 }}
               />
 
-              {/* Min Slider */}
+              {/* Minimum Slider */}
               <input
                 type="range"
                 min="0"
-                max="10000"
-                step="100"
+                max={maxLimit}
+                step={activeType === "rent" ? 100 : 10000}
                 value={minPrice}
-                onChange={(e) => handleMinChange(e.target.value)}
+                onChange={function (event) {
+                  handleMinChange(event.target.value);
+                }}
                 className="price-slider"
                 aria-label="Minimum price"
-                style={{ zIndex: minPrice > 9000 ? 5 : 3 }}
+                style={{ zIndex: minPrice > maxLimit * 0.9 ? 5 : 3 }}
               />
 
-              {/* Max Slider */}
+              {/* Maximum Slider */}
               <input
                 type="range"
                 min="0"
-                max="10000"
-                step="100"
+                max={maxLimit}
+                step={activeType === "rent" ? 100 : 10000}
                 value={maxPrice}
-                onChange={(e) => handleMaxChange(e.target.value)}
+                onChange={function (event) {
+                  handleMaxChange(event.target.value);
+                }}
                 className="price-slider"
                 aria-label="Maximum price"
                 style={{ zIndex: 4 }}
@@ -143,11 +177,12 @@ function PriceCategory() {
 
             {/* Price Labels */}
             <div className="mt-1 flex justify-between text-sm text-gray-900">
-              <span>${minPrice.toLocaleString()}</span>
+              <span>{formatPrice(minPrice)}</span>
+
               <span>
-                {maxPrice === 10000
-                  ? "$10K+"
-                  : `$${maxPrice.toLocaleString()}`}
+                {maxPrice === maxLimit
+                  ? formatPrice(maxLimit) + "+"
+                  : formatPrice(maxPrice)}
               </span>
             </div>
 
@@ -161,13 +196,17 @@ function PriceCategory() {
 
                 <input
                   type="number"
+                  min="0"
+                  max={maxLimit}
                   placeholder="No min"
                   value={minPrice === 0 ? "" : minPrice}
-                  onChange={(e) =>
-                    e.target.value === ""
-                      ? setMinPrice(0)
-                      : handleMinChange(e.target.value)
-                  }
+                  onChange={function (event) {
+                    if (event.target.value === "") {
+                      setMinPrice(0);
+                    } else {
+                      handleMinChange(event.target.value);
+                    }
+                  }}
                   className="h-10 w-full rounded-lg border border-gray-400 px-2.5 text-sm outline-none focus:border-[#0054E8]"
                 />
               </div>
@@ -181,26 +220,43 @@ function PriceCategory() {
 
                 <input
                   type="number"
+                  min="0"
+                  max={maxLimit}
                   placeholder="No max"
-                  value={maxPrice === 10000 ? "" : maxPrice}
-                  onChange={(e) =>
-                    e.target.value === ""
-                      ? setMaxPrice(10000)
-                      : handleMaxChange(e.target.value)
-                  }
+                  value={maxPrice === maxLimit ? "" : maxPrice}
+                  onChange={function (event) {
+                    if (event.target.value === "") {
+                      setMaxPrice(maxLimit);
+                    } else {
+                      handleMaxChange(event.target.value);
+                    }
+                  }}
                   className="h-10 w-full rounded-lg border border-gray-400 px-2.5 text-sm outline-none focus:border-[#0054E8]"
                 />
               </div>
 
             </div>
 
-            {/* Apply Button */}
-            <button
-              onClick={handleApply}
-              className="mt-4 h-10 w-full rounded-lg bg-[#004FE8] text-sm font-bold text-white transition hover:bg-[#003FC0]"
-            >
-              See 0 rentals available
-            </button>
+            {/* Action Buttons */}
+            <div className="mt-4 flex gap-2">
+
+              <button
+                type="button"
+                onClick={handleReset}
+                className="h-10 rounded-lg border border-gray-300 px-4 text-sm font-bold text-gray-700 transition hover:bg-gray-100"
+              >
+                Reset
+              </button>
+
+              <button
+                type="button"
+                onClick={handleApply}
+                className="h-10 flex-1 rounded-lg bg-[#004FE8] text-sm font-bold text-white transition hover:bg-[#003FC0]"
+              >
+                Apply Price
+              </button>
+
+            </div>
 
           </div>
         </div>

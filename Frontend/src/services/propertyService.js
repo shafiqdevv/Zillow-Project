@@ -1,11 +1,8 @@
 import api from "./api";
 
-
-export async function getProperties(status) {
+export async function getProperties(filters = {}) {
   const response = await api.get("properties/", {
-    params: {
-      status: status,
-    },
+    params: filters,
   });
 
   return response.data;

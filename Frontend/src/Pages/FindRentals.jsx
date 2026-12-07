@@ -23,6 +23,20 @@ function FindRentals() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // Store selected filters
+  const [priceFilters, setPriceFilters] = useState({});
+
+  // Receive selected prices from PriceCategory
+  function handlePriceApply(filters) {
+    setPriceFilters(filters);
+  }
+
+  // Handle Buy / Rent / Sold changes
+  function handleTypeChange(type) {
+    setActiveType(type);
+    setPriceFilters({});
+  }
+
   useEffect(function () {
     async function fetchProperties() {
       try {
@@ -35,7 +49,12 @@ function FindRentals() {
           sold: "sold",
         };
 
-        const data = await getProperties(statusMap[activeType]);
+        const filters = {
+          status: statusMap[activeType],
+          ...priceFilters,
+        };
+
+        const data = await getProperties(filters);
 
         setProperties(data);
       } catch (error) {
@@ -47,21 +66,25 @@ function FindRentals() {
     }
 
     fetchProperties();
-  }, [activeType]);
+  }, [activeType, priceFilters]);
 
   return (
     <div className="flex h-full min-h-0 flex-col px-1">
 
       <OptionSections
         activeType={activeType}
-        onTypeChange={setActiveType}
+        onTypeChange={handleTypeChange}
+        onPriceApply={handlePriceApply}
       />
 
       {/* Mobile & Tablet Map / List Controls */}
       <div className="flex shrink-0 justify-center lg:hidden">
         <div className="fixed bottom-17 z-10 flex items-center overflow-hidden rounded-full border border-gray-300 bg-white shadow-sm">
+
           <button
-            onClick={() => setShowMap(!showMap)}
+            onClick={function () {
+              setShowMap(!showMap);
+            }}
             className="flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-semibold text-gray-800 transition hover:bg-gray-100"
           >
             {showMap ? (
@@ -80,12 +103,14 @@ function FindRentals() {
           {!showMap && (
             <>
               <div className="h-6 w-px bg-gray-700" />
+
               <button className="flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-semibold text-gray-800 transition hover:bg-gray-100">
                 <ArrowUpDown size={18} />
                 Sort
               </button>
             </>
           )}
+
         </div>
       </div>
 
@@ -101,15 +126,20 @@ function FindRentals() {
         <div className={`${showMap ? "hidden" : "flex"} min-h-0 flex-col lg:flex`}>
 
           {loading ? (
-            <p className="p-5 text-center">Loading properties...</p>
+            <p className="p-5 text-center">
+              Loading properties...
+            </p>
           ) : error ? (
-            <p className="p-5 text-center text-red-600">{error}</p>
+            <p className="p-5 text-center text-red-600">
+              {error}
+            </p>
           ) : (
             <RightSection
               results={properties}
               activeType={activeType}
             />
           )}
+
         </div>
       </main>
     </div>
