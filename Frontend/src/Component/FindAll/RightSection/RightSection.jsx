@@ -26,7 +26,7 @@ function RightSection({ results = [], activeType = "rent" }) {
   ];
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden">
+    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden z-10">
       <header className="z-10 flex shrink-0 items-center justify-between gap-4 border-b border-gray-200">
         <div>
           <h1 className="text-xl font-bold text-gray-900">

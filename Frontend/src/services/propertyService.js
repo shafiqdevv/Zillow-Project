@@ -1,7 +1,13 @@
 import api from "./api";
 
-export async function getProperties() {
-  const response = await api.get("properties/");
+
+export async function getProperties(status) {
+  const response = await api.get("properties/", {
+    params: {
+      status: status,
+    },
+  });
+
   return response.data;
 }
 

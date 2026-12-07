@@ -4,6 +4,21 @@ from .models import Property
 
 @admin.register(Property)
 class PropertyAdmin(admin.ModelAdmin):
-    list_display = ("title", "price", "city", "property_type", "status")
-    list_filter = ("property_type", "status", "city")
-    search_fields = ("title", "city", "address")
+    list_display = (
+        "price",
+        "property_type",
+        "status",
+        "bedrooms",
+        "bathrooms",
+        "address",
+    )
+
+    list_filter = (
+        "property_type",
+        "status",
+    )
+
+    search_fields = (
+        "address",
+        "zip_code",
+    )

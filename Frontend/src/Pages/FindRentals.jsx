@@ -1,10 +1,10 @@
 
 import { useLocation } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import { Map, List, ArrowUpDown } from "lucide-react";
 
-import findAllData from "../Component/FindAll/findAllData";
+import { getProperties } from "../services/propertyService";
 
 import MapSection from "../Component/FindAll/MapSection";
 import OptionSections from "../Component/FindAll/optionSections/OptionSections";
@@ -19,10 +19,36 @@ function FindRentals() {
 
   const [showMap, setShowMap] = useState(false);
 
-  const filteredData = findAllData.filter(
-    (item) => item.listingType === activeType
-  );
- 
+  const [properties, setProperties] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(function () {
+    async function fetchProperties() {
+      try {
+        setLoading(true);
+        setError("");
+
+        const statusMap = {
+          buy: "for_sale",
+          rent: "for_rent",
+          sold: "sold",
+        };
+
+        const data = await getProperties(statusMap[activeType]);
+
+        setProperties(data);
+      } catch (error) {
+        console.error("Error fetching properties:", error);
+        setError("Failed to load properties.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchProperties();
+  }, [activeType]);
+
   return (
     <div className="flex h-full min-h-0 flex-col px-1">
 
@@ -73,12 +99,18 @@ function FindRentals() {
 
         {/* Listings */}
         <div className={`${showMap ? "hidden" : "flex"} min-h-0 flex-col lg:flex`}>
-          <RightSection
-            results={filteredData}
-            activeType={activeType}
-          />
-        </div>
 
+          {loading ? (
+            <p className="p-5 text-center">Loading properties...</p>
+          ) : error ? (
+            <p className="p-5 text-center text-red-600">{error}</p>
+          ) : (
+            <RightSection
+              results={properties}
+              activeType={activeType}
+            />
+          )}
+        </div>
       </main>
     </div>
   );

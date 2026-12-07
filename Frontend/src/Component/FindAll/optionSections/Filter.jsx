@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import {
   SlidersHorizontal,
@@ -78,7 +77,7 @@ function Filter() {
     setSelected((previous) =>
       previous.includes(item)
         ? previous.filter((value) => value !== item)
-        : [...previous, item]
+        : [...previous, item],
     );
   };
 
@@ -104,9 +103,7 @@ function Filter() {
               : "border-gray-400 bg-white hover:bg-gray-100"
           }
           ${
-            item.featured
-              ? "h-[62px] flex-col gap-1"
-              : "rounded-full px-3 py-2"
+            item.featured ? "h-[62px] flex-col gap-1" : "rounded-full px-3 py-2"
           }`}
       >
         <Icon
@@ -140,11 +137,11 @@ function Filter() {
       {/* Popup */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-3"
+          className="fixed inset-0 z-1000 flex items-center justify-center bg-black/40 p-3"
           onClick={() => setIsOpen(false)}
         >
           <div
-            className="flex h-[85vh] max-h-[730px] w-full max-w-[740px] flex-col overflow-hidden rounded-3xl bg-white shadow-2xl"
+            className="flex h-[75vh] max-h-[600px] w-full max-w-[600px] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Fixed Header */}
@@ -160,20 +157,14 @@ function Filter() {
                 <X size={21} strokeWidth={2.5} />
               </button>
             </header>
-
             {/* Scrollable Body */}
             <main className="flex-1 overflow-y-auto px-4 py-4 sm:px-5">
-
               {/* Availability */}
               <section>
-                <h3 className="mb-5 text-xl font-extrabold">
-                  Availability
-                </h3>
+                <h3 className="mb-5 text-xl font-extrabold">Availability</h3>
 
                 <div className="mb-2 flex items-center gap-2">
-                  <label className="text-sm font-semibold">
-                    Move in date
-                  </label>
+                  <label className="text-sm font-semibold">Move in date</label>
                   <Info size={15} className="text-blue-600" />
                 </div>
 
@@ -184,9 +175,7 @@ function Filter() {
                   className="h-12 w-full rounded-xl border border-gray-400 px-4 text-sm outline-none focus:border-blue-600"
                 />
 
-                <p className="mt-1 text-xs text-gray-700">
-                  MM/DD/YYYY
-                </p>
+                <p className="mt-1 text-xs text-gray-700">MM/DD/YYYY</p>
 
                 <label className="mt-4 flex cursor-pointer items-center gap-2 text-sm text-gray-500">
                   <input
@@ -201,14 +190,10 @@ function Filter() {
 
               {/* Top Amenities */}
               <section className="mt-5">
-                <h3 className="mb-4 text-xl font-extrabold">
-                  Top amenities
-                </h3>
+                <h3 className="mb-4 text-xl font-extrabold">Top amenities</h3>
 
                 {/* Pets */}
-                <h4 className="mb-2 text-sm font-semibold">
-                  Pets
-                </h4>
+                <h4 className="mb-2 text-sm font-semibold">Pets</h4>
 
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {pets.map((item) => (
@@ -216,9 +201,7 @@ function Filter() {
                       key={item.label}
                       item={{ ...item, featured: true }}
                       selected={selectedPets.includes(item.label)}
-                      onClick={() =>
-                        toggleItem(item.label, setSelectedPets)
-                      }
+                      onClick={() => toggleItem(item.label, setSelectedPets)}
                     />
                   ))}
                 </div>
@@ -269,9 +252,7 @@ function Filter() {
                     <input
                       type="checkbox"
                       checked={selectedOtherFilters.includes(item)}
-                      onChange={() =>
-                        toggleItem(item, setSelectedOtherFilters)
-                      }
+                      onChange={() => toggleItem(item, setSelectedOtherFilters)}
                       className="h-7 w-7 accent-blue-600"
                     />
 
@@ -290,9 +271,7 @@ function Filter() {
 
               {/* Views */}
               <section className="mt-6">
-                <h4 className="mb-3 text-sm font-bold">
-                  Views
-                </h4>
+                <h4 className="mb-3 text-sm font-bold">Views</h4>
 
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {views.map((item) => {
@@ -301,9 +280,7 @@ function Filter() {
                     return (
                       <button
                         key={item.label}
-                        onClick={() =>
-                          toggleItem(item.label, setSelectedViews)
-                        }
+                        onClick={() => toggleItem(item.label, setSelectedViews)}
                         className={`flex h-[76px] flex-col items-center justify-center gap-1 rounded-xl border transition
                           ${
                             selectedViews.includes(item.label)
@@ -324,13 +301,9 @@ function Filter() {
 
               {/* Property Details */}
               <section className="mt-5 pb-5">
-                <h3 className="text-xl font-extrabold">
-                  Property details
-                </h3>
+                <h3 className="text-xl font-extrabold">Property details</h3>
 
-                <h4 className="mt-5 text-sm font-bold">
-                  Home size
-                </h4>
+                <h4 className="mt-5 text-sm font-bold">Home size</h4>
               </section>
             </main>
 
