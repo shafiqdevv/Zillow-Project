@@ -10,6 +10,8 @@ function OptionSections({
   activeType,
   onTypeChange,
   onPriceApply,
+  onBedsBathApply,
+  onPropertyTypeApply,
 }) {
   return (
     <div className="sticky top-0 z-20 flex flex-wrap bg-white lg:flex-row lg:items-end lg:gap-5 mt-13 lg:mt-0">
@@ -34,9 +36,9 @@ function OptionSections({
           onApply={onPriceApply}
         />
 
-        <BedsBath />
+        <BedsBath onApply={onBedsBathApply} />
 
-        <PropertTtype />
+        <PropertTtype onApply={onPropertyTypeApply} />
 
         <Filter />
 

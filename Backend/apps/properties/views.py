@@ -4,7 +4,6 @@ from .models import Property
 from .serializers import PropertySerializer
 
 
-
 class PropertyListCreateView(generics.ListCreateAPIView):
     serializer_class = PropertySerializer
 
@@ -19,8 +18,9 @@ class PropertyListCreateView(generics.ListCreateAPIView):
         # Property type filter
         property_type = self.request.query_params.get("property_type")
         if property_type:
-            queryset = queryset.filter(property_type=property_type)
-
+            property_types = property_type.split(",")
+            queryset = queryset.filter(property_type__in=property_types)
+        
         # Minimum price
         min_price = self.request.query_params.get("min_price")
         if min_price:
@@ -31,22 +31,30 @@ class PropertyListCreateView(generics.ListCreateAPIView):
         if max_price:
             queryset = queryset.filter(price__lte=max_price)
 
+        # Exact match option
+        exact_match = (
+            self.request.query_params.get("exact_match") == "true"
+        )
+
         # Bedrooms
         bedrooms = self.request.query_params.get("bedrooms")
         if bedrooms:
-            queryset = queryset.filter(bedrooms__gte=bedrooms)
+            if exact_match:
+                queryset = queryset.filter(bedrooms=bedrooms)
+            else:
+                queryset = queryset.filter(bedrooms__gte=bedrooms)
 
         # Bathrooms
         bathrooms = self.request.query_params.get("bathrooms")
         if bathrooms:
-            queryset = queryset.filter(bathrooms__gte=bathrooms)
+            if exact_match:
+                queryset = queryset.filter(bathrooms=bathrooms)
+            else:
+                queryset = queryset.filter(bathrooms__gte=bathrooms)
 
         return queryset
-
 
 
 class PropertyDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Property.objects.all()
     serializer_class = PropertySerializer
-
-
