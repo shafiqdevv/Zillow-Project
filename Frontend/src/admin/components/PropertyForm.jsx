@@ -1,32 +1,50 @@
 
 import { useState } from "react";
 
-function PropertyForm({ onSubmit, submitText = "Save Property", initialData = {} }) {
+function PropertyForm({
+  onSubmit,
+  submitText = "Save Property",
+  initialData = {},
+}) {
   const [formData, setFormData] = useState({
-    title: initialData.title || "",
-    location: initialData.location || "",
-    price: initialData.price || "",
-    property_type: initialData.property_type || "For Sale",
-    bedrooms: initialData.bedrooms || "",
-    bathrooms: initialData.bathrooms || "",
-    area: initialData.area || "",
-    description: initialData.description || "",
-    image: initialData.image || "",
+    price: initialData.price ?? "",
+    discount: initialData.discount ?? 0,
+    address: initialData.address ?? "",
+    zip_code: initialData.zip_code ?? "",
+    bedrooms: initialData.bedrooms ?? 0,
+    bathrooms: initialData.bathrooms ?? 0,
+    area: initialData.area ?? "",
+    garage_spaces: initialData.garage_spaces ?? 0,
+    has_garage: initialData.has_garage ?? false,
+    has_swimming_pool: initialData.has_swimming_pool ?? false,
+    property_type: initialData.property_type ?? "house",
+    status: initialData.status ?? "for_sale",
   });
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  function handleChange(e) {
+    const { name, value, type, checked } = e.target;
 
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
+    setFormData(function (previousData) {
+      return {
+        ...previousData,
+        [name]: type === "checkbox" ? checked : value,
+      };
+    });
+  }
 
-  const handleSubmit = (e) => {
+  function handleSubmit(e) {
     e.preventDefault();
-    onSubmit(formData);
-  };
+
+    onSubmit({
+      ...formData,
+      price: Number(formData.price),
+      discount: Number(formData.discount),
+      bedrooms: Number(formData.bedrooms),
+      bathrooms: Number(formData.bathrooms),
+      area: Number(formData.area),
+      garage_spaces: Number(formData.garage_spaces),
+    });
+  }
 
   const inputClass =
     "w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
@@ -34,28 +52,28 @@ function PropertyForm({ onSubmit, submitText = "Save Property", initialData = {}
   return (
     <form
       onSubmit={handleSubmit}
-      className="max-w-4xl rounded-xl bg-white p-6 shadow-sm space-y-5"
+      className="max-w-4xl space-y-5 rounded-xl bg-white p-6 shadow-sm"
     >
       <div>
-        <label className="mb-2 block text-sm font-medium">Property Title</label>
+        <label className="mb-2 block text-sm font-medium">Address</label>
         <input
-          name="title"
-          value={formData.title}
+          name="address"
+          value={formData.address}
           onChange={handleChange}
           className={inputClass}
-          placeholder="Modern family house"
+          placeholder="Street address"
           required
         />
       </div>
 
       <div>
-        <label className="mb-2 block text-sm font-medium">Location</label>
+        <label className="mb-2 block text-sm font-medium">ZIP Code</label>
         <input
-          name="location"
-          value={formData.location}
+          name="zip_code"
+          value={formData.zip_code}
           onChange={handleChange}
           className={inputClass}
-          placeholder="Kabul, Afghanistan"
+          placeholder="1001"
           required
         />
       </div>
@@ -69,9 +87,21 @@ function PropertyForm({ onSubmit, submitText = "Save Property", initialData = {}
             value={formData.price}
             onChange={handleChange}
             className={inputClass}
-            placeholder="150000"
             min="0"
+            step="0.01"
             required
+          />
+        </div>
+
+        <div>
+          <label className="mb-2 block text-sm font-medium">Discount (%)</label>
+          <input
+            type="number"
+            name="discount"
+            value={formData.discount}
+            onChange={handleChange}
+            className={inputClass}
+            min="0"
           />
         </div>
 
@@ -83,8 +113,26 @@ function PropertyForm({ onSubmit, submitText = "Save Property", initialData = {}
             onChange={handleChange}
             className={inputClass}
           >
-            <option>For Sale</option>
-            <option>For Rent</option>
+            <option value="house">House</option>
+            <option value="apartment">Apartment</option>
+            <option value="condo">Condo</option>
+            <option value="townhouse">Townhouse</option>
+            <option value="land">Land</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="mb-2 block text-sm font-medium">Status</label>
+          <select
+            name="status"
+            value={formData.status}
+            onChange={handleChange}
+            className={inputClass}
+          >
+            <option value="for_sale">For Sale</option>
+            <option value="for_rent">For Rent</option>
+            <option value="sold">Sold</option>
+            <option value="rented">Rented</option>
           </select>
         </div>
 
@@ -109,6 +157,7 @@ function PropertyForm({ onSubmit, submitText = "Save Property", initialData = {}
             onChange={handleChange}
             className={inputClass}
             min="0"
+            step="0.5"
           />
         </div>
 
@@ -120,40 +169,52 @@ function PropertyForm({ onSubmit, submitText = "Save Property", initialData = {}
             value={formData.area}
             onChange={handleChange}
             className={inputClass}
-            placeholder="1800"
-            min="0"
+            min="1"
+            required
           />
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">Image URL</label>
+          <label className="mb-2 block text-sm font-medium">Garage Spaces</label>
           <input
-            type="url"
-            name="image"
-            value={formData.image}
+            type="number"
+            name="garage_spaces"
+            value={formData.garage_spaces}
             onChange={handleChange}
             className={inputClass}
-            placeholder="https://example.com/image.jpg"
+            min="0"
           />
         </div>
       </div>
 
-      <div>
-        <label className="mb-2 block text-sm font-medium">Description</label>
-        <textarea
-          name="description"
-          value={formData.description}
-          onChange={handleChange}
-          rows="5"
-          className={inputClass}
-          placeholder="Describe the property..."
-        />
+      <div className="space-y-3">
+        <label className="flex items-center gap-2 text-sm font-medium">
+          <input
+            type="checkbox"
+            name="has_garage"
+            checked={formData.has_garage}
+            onChange={handleChange}
+          />
+          Has Garage
+        </label>
+
+        <label className="flex items-center gap-2 text-sm font-medium">
+          <input
+            type="checkbox"
+            name="has_swimming_pool"
+            checked={formData.has_swimming_pool}
+            onChange={handleChange}
+          />
+          Has Swimming Pool
+        </label>
       </div>
 
       <div className="flex justify-end gap-3">
         <button
           type="button"
-          onClick={() => window.history.back()}
+          onClick={function () {
+            window.history.back();
+          }}
           className="rounded-lg border border-gray-300 px-5 py-2.5 text-gray-700 hover:bg-gray-50"
         >
           Cancel

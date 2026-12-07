@@ -17,13 +17,26 @@ function RightSection({ results = [], activeType = "rent" }) {
   useClickOutside(dropdownRef, closeDropdown);
 
   const sortOptions = [
-    "Homes for You",
-    "Price (Low to High)",
-    "Price (High to Low)",
-    "Newest",
-    "Bedrooms",
-    "Bathrooms",
-  ];
+  "Homes for You",
+  "Price (Low to High)",
+  "Price (High to Low)",
+  "Newest",
+];
+const sortedResults = [...results].sort(function (a, b) {
+  if (sortBy === "Price (Low to High)") {
+    return Number(a.price) - Number(b.price);
+  }
+
+  if (sortBy === "Price (High to Low)") {
+    return Number(b.price) - Number(a.price);
+  }
+
+  if (sortBy === "Newest") {
+    return new Date(b.created_at) - new Date(a.created_at);
+  }
+
+  return 0;
+});
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col overflow-hidden z-10">
@@ -82,7 +95,7 @@ function RightSection({ results = [], activeType = "rent" }) {
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto py-5">
-        <ResultList results={results} />
+        <ResultList results={sortedResults} />
       </div>
     </div>
   );

@@ -1,4 +1,6 @@
 
+import { useEffect, useState } from "react";
+
 import {
   House,
   Users,
@@ -9,79 +11,92 @@ import {
   MapPin,
 } from "lucide-react";
 
-const stats = [
-  {
-    title: "Total Properties",
-    value: "120",
-    icon: House,
-    color: "bg-blue-100 text-blue-600",
-  },
-  {
-    title: "Total Users",
-    value: "450",
-    icon: Users,
-    color: "bg-green-100 text-green-600",
-  },
-  {
-    title: "Total Inquiries",
-    value: "32",
-    icon: MessageSquare,
-    color: "bg-purple-100 text-purple-600",
-  },
-  {
-    title: "Property Views",
-    value: "2,400",
-    icon: Eye,
-    color: "bg-orange-100 text-orange-600",
-  },
-];
-
-const recentProperties = [
-  {
-    id: 1,
-    title: "Modern Family House",
-    location: "Kabul, Afghanistan",
-    price: "$150,000",
-    status: "For Sale",
-  },
-  {
-    id: 2,
-    title: "Luxury Apartment",
-    location: "Herat, Afghanistan",
-    price: "$85,000",
-    status: "For Sale",
-  },
-  {
-    id: 3,
-    title: "Beautiful Villa",
-    location: "Mazar-i-Sharif, Afghanistan",
-    price: "$200,000",
-    status: "For Rent",
-  },
-];
-
-const recentInquiries = [
-  {
-    id: 1,
-    name: "Ahmad Khan",
-    property: "Modern Family House",
-    date: "Dec 05, 2026",
-  },
-  {
-    id: 2,
-    name: "Mohammad Ali",
-    property: "Luxury Apartment",
-    date: "Dec 04, 2026",
-  },
-  {
-    id: 3,
-    name: "Farid Ahmad",
-    property: "Beautiful Villa",
-    date: "Dec 03, 2026",
-  },
-];
+import { getProperties } from "../../services/propertyService";
 
 function Dashboard() {
+  const [properties, setProperties] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(function () {
+    async function fetchProperties() {
+      try {
+        setLoading(true);
+        setError("");
+
+        const data = await getProperties();
+        setProperties(data);
+      } catch (error) {
+        console.error("Error fetching properties:", error);
+        setError("Failed to load properties.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchProperties();
+  }, []);
+
+  const stats = [
+    {
+      title: "Total Properties",
+      value: loading ? "..." : properties.length,
+      icon: House,
+      color: "bg-blue-100 text-blue-600",
+    },
+    {
+      title: "Total Users",
+      value: "450",
+      icon: Users,
+      color: "bg-green-100 text-green-600",
+    },
+    {
+      title: "Total Inquiries",
+      value: "32",
+      icon: MessageSquare,
+      color: "bg-purple-100 text-purple-600",
+    },
+    {
+      title: "Property Views",
+      value: "2,400",
+      icon: Eye,
+      color: "bg-orange-100 text-orange-600",
+    },
+  ];
+
+  const recentProperties = [...properties]
+    .sort(function (a, b) {
+      return new Date(b.created_at) - new Date(a.created_at);
+    })
+    .slice(0, 5);
+
+  function getStatusLabel(status) {
+    const statusMap = {
+      for_sale: "For Sale",
+      for_rent: "For Rent",
+      sold: "Sold",
+      rented: "Rented",
+    };
+
+    return statusMap[status] || status;
+  }
+
+  function getStatusColor(status) {
+    if (status === "for_sale") {
+      return "bg-green-100 text-green-700";
+    }
+
+    if (status === "for_rent") {
+      return "bg-blue-100 text-blue-700";
+    }
+
+    if (status === "sold") {
+      return "bg-gray-100 text-gray-700";
+    }
+
+    return "bg-orange-100 text-orange-700";
+  }
+
   return (
     <div className="space-y-8">
 
@@ -91,14 +106,15 @@ function Dashboard() {
           <h1 className="text-2xl font-bold text-gray-800">
             Dashboard Overview
           </h1>
-          <p className="text-gray-500 mt-1">
+
+          <p className="mt-1 text-gray-500">
             Welcome back! Here's what's happening with your properties.
           </p>
         </div>
 
         <a
           href="/admin/add-property"
-          className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg transition"
+          className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-white transition hover:bg-blue-700"
         >
           <Plus size={18} />
           Add Property
@@ -106,24 +122,27 @@ function Dashboard() {
       </div>
 
       {/* Statistics Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-        {stats.map((stat) => {
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map(function (stat) {
           const Icon = stat.icon;
 
           return (
             <div
               key={stat.title}
-              className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm"
+              className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
             >
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-500">{stat.title}</p>
-                  <h2 className="text-2xl font-bold text-gray-800 mt-2">
+                  <p className="text-sm text-gray-500">
+                    {stat.title}
+                  </p>
+
+                  <h2 className="mt-2 text-2xl font-bold text-gray-800">
                     {stat.value}
                   </h2>
                 </div>
 
-                <div className={`p-3 rounded-lg ${stat.color}`}>
+                <div className={`rounded-lg p-3 ${stat.color}`}>
                   <Icon size={23} />
                 </div>
               </div>
@@ -133,90 +152,90 @@ function Dashboard() {
       </div>
 
       {/* Recent Properties */}
-      <section className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-        <div className="flex items-center justify-between p-5 border-b">
+      <section className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div className="flex items-center justify-between border-b p-5">
           <h2 className="text-lg font-semibold text-gray-800">
             Recent Properties
           </h2>
 
           <a
             href="/admin/properties"
-            className="text-sm text-blue-600 hover:text-blue-700 flex items-center gap-1"
+            className="flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700"
           >
             View All <ArrowUpRight size={16} />
           </a>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left">
-            <thead className="bg-gray-50 text-gray-500 text-sm">
-              <tr>
-                <th className="px-5 py-3">Property</th>
-                <th className="px-5 py-3">Location</th>
-                <th className="px-5 py-3">Price</th>
-                <th className="px-5 py-3">Status</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {recentProperties.map((property) => (
-                <tr key={property.id} className="border-t">
-                  <td className="px-5 py-4 font-medium text-gray-800">
-                    {property.title}
-                  </td>
-
-                  <td className="px-5 py-4 text-gray-500">
-                    <span className="flex items-center gap-1">
-                      <MapPin size={15} />
-                      {property.location}
-                    </span>
-                  </td>
-
-                  <td className="px-5 py-4 font-semibold text-gray-800">
-                    {property.price}
-                  </td>
-
-                  <td className="px-5 py-4">
-                    <span className="bg-green-100 text-green-700 text-xs px-3 py-1 rounded-full">
-                      {property.status}
-                    </span>
-                  </td>
+        {loading ? (
+          <p className="p-5 text-center text-gray-500">
+            Loading properties...
+          </p>
+        ) : error ? (
+          <p className="p-5 text-center text-red-600">
+            {error}
+          </p>
+        ) : recentProperties.length === 0 ? (
+          <p className="p-5 text-center text-gray-500">
+            No properties found.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left">
+              <thead className="bg-gray-50 text-sm text-gray-500">
+                <tr>
+                  <th className="px-5 py-3">Property</th>
+                  <th className="px-5 py-3">Location</th>
+                  <th className="px-5 py-3">Price</th>
+                  <th className="px-5 py-3">Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+
+              <tbody>
+                {recentProperties.map(function (property) {
+                  return (
+                    <tr key={property.id} className="border-t">
+                      <td className="px-5 py-4 font-medium text-gray-800">
+                        {property.title}
+                      </td>
+
+                      <td className="px-5 py-4 text-gray-500">
+                        <span className="flex items-center gap-1">
+                          <MapPin size={15} />
+                          {property.city}, {property.zip_code}
+                        </span>
+                      </td>
+
+                      <td className="px-5 py-4 font-semibold text-gray-800">
+                        ${Number(property.price).toLocaleString()}
+                      </td>
+
+                      <td className="px-5 py-4">
+                        <span
+                          className={`rounded-full px-3 py-1 text-xs ${getStatusColor(property.status)}`}
+                        >
+                          {getStatusLabel(property.status)}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
 
-      {/* Recent Inquiries */}
-      <section className="bg-white rounded-xl border border-gray-200 shadow-sm">
-        <div className="p-5 border-b">
+      {/* Recent Inquiries - Placeholder */}
+      <section className="rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div className="border-b p-5">
           <h2 className="text-lg font-semibold text-gray-800">
             Recent Inquiries
           </h2>
         </div>
 
-        <div className="divide-y">
-          {recentInquiries.map((inquiry) => (
-            <div
-              key={inquiry.id}
-              className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-            >
-              <div>
-                <h3 className="font-medium text-gray-800">
-                  {inquiry.name}
-                </h3>
-                <p className="text-sm text-gray-500 mt-1">
-                  {inquiry.property}
-                </p>
-              </div>
-
-              <span className="text-sm text-gray-400">
-                {inquiry.date}
-              </span>
-            </div>
-          ))}
-        </div>
+        <p className="p-5 text-center text-gray-500">
+          Inquiries will appear here when we connect the Inquiries API.
+        </p>
       </section>
 
     </div>
