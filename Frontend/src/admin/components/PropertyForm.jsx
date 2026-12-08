@@ -21,6 +21,14 @@ function PropertyForm({
     status: initialData.status ?? "for_sale",
   });
 
+  const [images, setImages] = useState(
+    initialData.images?.length
+      ? initialData.images.map(function (item) {
+          return item.image;
+        })
+      : [""]
+  );
+
   function handleChange(e) {
     const { name, value, type, checked } = e.target;
 
@@ -29,6 +37,28 @@ function PropertyForm({
         ...previousData,
         [name]: type === "checkbox" ? checked : value,
       };
+    });
+  }
+
+  function handleImageChange(index, value) {
+    setImages(function (previousImages) {
+      return previousImages.map(function (image, i) {
+        return i === index ? value : image;
+      });
+    });
+  }
+
+  function addImageField() {
+    setImages(function (previousImages) {
+      return [...previousImages, ""];
+    });
+  }
+
+  function removeImageField(index) {
+    setImages(function (previousImages) {
+      return previousImages.filter(function (_, i) {
+        return i !== index;
+      });
     });
   }
 
@@ -43,6 +73,13 @@ function PropertyForm({
       bathrooms: Number(formData.bathrooms),
       area: Number(formData.area),
       garage_spaces: Number(formData.garage_spaces),
+      images: images
+        .filter(function (image) {
+          return image.trim() !== "";
+        })
+        .map(function (image) {
+          return { image: image.trim() };
+        }),
     });
   }
 
@@ -94,7 +131,9 @@ function PropertyForm({
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">Discount (%)</label>
+          <label className="mb-2 block text-sm font-medium">
+            Discount (%)
+          </label>
           <input
             type="number"
             name="discount"
@@ -106,7 +145,9 @@ function PropertyForm({
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">Property Type</label>
+          <label className="mb-2 block text-sm font-medium">
+            Property Type
+          </label>
           <select
             name="property_type"
             value={formData.property_type}
@@ -162,7 +203,9 @@ function PropertyForm({
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">Area (sq ft)</label>
+          <label className="mb-2 block text-sm font-medium">
+            Area (sq ft)
+          </label>
           <input
             type="number"
             name="area"
@@ -175,7 +218,9 @@ function PropertyForm({
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">Garage Spaces</label>
+          <label className="mb-2 block text-sm font-medium">
+            Garage Spaces
+          </label>
           <input
             type="number"
             name="garage_spaces"
@@ -207,6 +252,54 @@ function PropertyForm({
           />
           Has Swimming Pool
         </label>
+      </div>
+
+      {/* Property Images */}
+      <div className="space-y-3">
+        <div>
+          <label className="block text-sm font-medium">
+            Property Images
+          </label>
+          <p className="mt-1 text-sm text-gray-500">
+            Add one or more image URLs.
+          </p>
+        </div>
+
+        {images.map(function (image, index) {
+          return (
+            <div key={index} className="flex items-center gap-2">
+              <input
+                type="url"
+                value={image}
+                onChange={function (e) {
+                  handleImageChange(index, e.target.value);
+                }}
+                className={inputClass}
+                placeholder="https://example.com/property-image.jpg"
+              />
+
+              {images.length > 1 && (
+                <button
+                  type="button"
+                  onClick={function () {
+                    removeImageField(index);
+                  }}
+                  className="rounded-lg bg-red-50 px-3 py-2.5 text-red-600 hover:bg-red-100"
+                >
+                  Remove
+                </button>
+              )}
+            </div>
+          );
+        })}
+
+        <button
+          type="button"
+          onClick={addImageField}
+          className="rounded-lg border border-blue-600 px-4 py-2 text-sm font-medium text-blue-600 hover:bg-blue-50"
+        >
+          + Add Another Image
+        </button>
       </div>
 
       <div className="flex justify-end gap-3">
