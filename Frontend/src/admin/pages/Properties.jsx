@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
@@ -6,8 +7,10 @@ import PropertyFilters from "../components/PropertyFilters";
 import PropertyMobileList from "../components/PropertyMobileList";
 import PropertyTable from "../components/PropertyTable";
 
-import { getProperties } from "../../services/propertyService";
-import { deleteProperty } from "../../services/propertyService";
+import {
+  getProperties,
+  deleteProperty,
+} from "../../services/propertyService";
 
 function Properties() {
   const [properties, setProperties] = useState([]);
@@ -40,9 +43,8 @@ function Properties() {
 
         return {
           ...property,
-          location: `${property.address}, ${property.city}`,
+          location: `${property.address}, ${property.city || ""}`,
           status: statusMap[property.status] || property.status,
-          image: property.image,
         };
       });
 
@@ -57,7 +59,7 @@ function Properties() {
 
   async function handleDelete(id) {
     const confirmed = window.confirm(
-      "Are you sure you want to delete this property?",
+      "Are you sure you want to delete this property?"
     );
 
     if (!confirmed) return;
@@ -76,15 +78,23 @@ function Properties() {
     }
   }
 
+  // Search by title, location, or property ID
   const filteredProperties = properties.filter(function (property) {
-    const title = property.title || "";
-    const location = property.location || "";
+    const searchTerm = search.toLowerCase().trim();
+
+    const title = (property.title || "").toLowerCase();
+    const location = (property.location || "").toLowerCase();
+
+    // Format ID with at least 5 digits
+    const propertyId = String(property.id).padStart(5, "0");
 
     const matchesSearch =
-      title.toLowerCase().includes(search.toLowerCase()) ||
-      location.toLowerCase().includes(search.toLowerCase());
+      title.includes(searchTerm) ||
+      location.includes(searchTerm) ||
+      propertyId.includes(searchTerm);
 
-    const matchesFilter = filter === "All" || property.status === filter;
+    const matchesFilter =
+      filter === "All" || property.status === filter;
 
     return matchesSearch && matchesFilter;
   });
@@ -94,7 +104,9 @@ function Properties() {
       {/* Page Heading */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">Properties</h1>
+          <h1 className="text-2xl font-bold text-gray-800">
+            Properties
+          </h1>
 
           <p className="text-gray-500 mt-1">
             Manage all your property listings.
@@ -121,7 +133,9 @@ function Properties() {
       {/* Properties Table */}
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
         <div className="p-4 sm:p-5 border-b flex justify-between items-center">
-          <h2 className="font-semibold text-gray-800">All Listings</h2>
+          <h2 className="font-semibold text-gray-800">
+            All Listings
+          </h2>
 
           <span className="text-xs sm:text-sm text-gray-500">
             {filteredProperties.length} properties
@@ -129,11 +143,17 @@ function Properties() {
         </div>
 
         {loading ? (
-          <p className="p-6 text-center text-gray-500">Loading properties...</p>
+          <p className="p-6 text-center text-gray-500">
+            Loading properties...
+          </p>
         ) : error ? (
-          <p className="p-6 text-center text-red-600">{error}</p>
+          <p className="p-6 text-center text-red-600">
+            {error}
+          </p>
         ) : filteredProperties.length === 0 ? (
-          <p className="p-6 text-center text-gray-500">No properties found.</p>
+          <p className="p-6 text-center text-gray-500">
+            No properties found.
+          </p>
         ) : (
           <>
             <PropertyMobileList
