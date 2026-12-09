@@ -1,5 +1,5 @@
 
-import { Eye, EyeClosed, EyeDashed, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 
 export default function Login() {

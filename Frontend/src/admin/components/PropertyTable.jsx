@@ -20,7 +20,7 @@ function PropertyTable({ properties, onDelete }) {
               <td className="px-1 lg:px-5 py-4">
                 <div className="flex items-center gap-3 min-w-64">
                   <img
-                    src={property.images}
+                    src={property.images?.[0]?.image}
                     className="w-16 h-14 rounded-lg object-cover"
                   />
                   <div>
