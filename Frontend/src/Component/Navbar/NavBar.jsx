@@ -61,13 +61,13 @@ function NavBar() {
 
         {/* Logo */}
 
-        <div className="bg-black/40 backdrop-blur-md rounded-xl p-2">
+        <NavLink to={'/'} className="bg-black/40 backdrop-blur-md rounded-xl p-2">
           <img
             src="https://www.zillowstatic.com/s3/pfs/static/z-logo-default-visual-refresh.svg"
             alt="Zillow"
             className="w-24 md:w-30 brightness-0 invert lg:brightness-100 lg:invert-0 lg:w-25 xl:w-30"
           />
-        </div>
+        </NavLink>
 
         {/* Desktop Right Navigation */}
 

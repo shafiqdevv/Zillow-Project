@@ -20,14 +20,10 @@ function PropertyTable({ properties, onDelete }) {
               <td className="px-1 lg:px-5 py-4">
                 <div className="flex items-center gap-3 min-w-64">
                   <img
-                    src={property.image}
-                    alt={property.title}
+                    src={property.images}
                     className="w-16 h-14 rounded-lg object-cover"
                   />
                   <div>
-                    <p className="font-medium text-gray-800">
-                      {property.title}
-                    </p>
                     <p className="text-sm text-gray-500 flex items-center gap-1 mt-1">
                       <MapPin size={13} />
                       {property.location}

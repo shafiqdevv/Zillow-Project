@@ -52,10 +52,12 @@ function ResultCard({
 
   // Support both single and multiple images
   const propertyImages = images?.length
-    ? images
-    : image
-      ? [image]
-      : [];
+  ? images.map(function (item) {
+      return typeof item === "string" ? item : item.image;
+    })
+  : image
+    ? [image]
+    : [];
 
   const validImages = propertyImages.filter(function (imageUrl) {
     return (
