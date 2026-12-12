@@ -1,5 +1,7 @@
 
 from rest_framework import serializers
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+
 from .models import Property, PropertyImage
 
 
@@ -7,7 +9,6 @@ class PropertyImageSerializer(serializers.ModelSerializer):
     class Meta:
         model = PropertyImage
         fields = ["id", "image"]
-
 
 
 class PropertySerializer(serializers.ModelSerializer):
@@ -48,3 +49,15 @@ class PropertySerializer(serializers.ModelSerializer):
 
         return instance
 
+
+class AdminTokenObtainPairSerializer(TokenObtainPairSerializer):
+
+    def validate(self, attrs):
+        data = super().validate(attrs)
+
+        if not self.user.is_staff:
+            raise serializers.ValidationError(
+                "You are not authorized to access the dashboard."
+            )
+
+        return data

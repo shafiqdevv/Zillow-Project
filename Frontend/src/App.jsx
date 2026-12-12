@@ -5,6 +5,8 @@ import AdminLayout from "./admin/layouts/AdminLayout";
 import Dashboard from "./admin/pages/Dashboard";
 import Properties from "./admin/pages/Properties";
 import AddProperty from "./admin/pages/AddProperty";
+import AdminLogin from "./admin/pages/AdminLogin";
+import ProtectedRoute from "./admin/components/ProtectedRoute";
 
 // Layout Components
 import SideBar from "./Component/common/SideBar";
@@ -27,8 +29,8 @@ import FindRentals from "./Pages/FindRentals";
 import PartnerWithZillow from "./Pages/PartnerWithZillow";
 import EditProperty from "./admin/pages/EditProperty";
 import Inquiries from "./admin/pages/Inquiries";
-import { Users } from "lucide-react";
 import Settings from "./admin/pages/Settings";
+import Users from "./admin/pages/Users";
 
 function AppLayout({ children, fillScreen = false }) {
   return (
@@ -167,15 +169,18 @@ function App() {
           }
         />
         {/* Admin Routes */}
-        <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<Navigate to="dashboard" replace />} />
-          <Route path="dashboard" element={<Dashboard />} />
-          <Route path="properties" element={<Properties />} />
-          <Route path="add-property" element={<AddProperty />} />
-          <Route path="edit-property/:id" element={<EditProperty />} />
-          <Route path="inquiries" element={<Inquiries />} />
-          <Route path="users" element={<Users />} />
-          <Route path="settings" element={<Settings />} />
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin" element={<ProtectedRoute />}>
+          <Route element={<AdminLayout />}>
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="properties" element={<Properties />} />
+            <Route path="add-property" element={<AddProperty />} />
+            <Route path="edit-property/:id" element={<EditProperty />} />
+            <Route path="inquiries" element={<Inquiries />} />
+            <Route path="users" element={<Users />} />
+            <Route path="settings" element={<Settings />} />
+          </Route>
         </Route>
       </Routes>
     </div>

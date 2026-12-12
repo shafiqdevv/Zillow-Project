@@ -1,11 +1,14 @@
 
 from rest_framework import generics
+
 from .models import Property
 from .serializers import PropertySerializer
+from .permissions import IsAdminOrReadOnly
 
 
 class PropertyListCreateView(generics.ListCreateAPIView):
     serializer_class = PropertySerializer
+    permission_classes = [IsAdminOrReadOnly]
 
     def get_queryset(self):
         queryset = Property.objects.all()
@@ -20,7 +23,7 @@ class PropertyListCreateView(generics.ListCreateAPIView):
         if property_type:
             property_types = property_type.split(",")
             queryset = queryset.filter(property_type__in=property_types)
-        
+
         # Minimum price
         min_price = self.request.query_params.get("min_price")
         if min_price:
@@ -58,3 +61,4 @@ class PropertyListCreateView(generics.ListCreateAPIView):
 class PropertyDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Property.objects.all()
     serializer_class = PropertySerializer
+    permission_classes = [IsAdminOrReadOnly]

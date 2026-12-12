@@ -14,12 +14,23 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+
+
 from django.contrib import admin
 from django.urls import path, include
 
+from rest_framework_simplejwt.views import TokenRefreshView
+from apps.properties.auth_views import AdminTokenObtainPairView
+
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    path("api/", include("core.urls")),
+    path("admin/", admin.site.urls),
+
     path("api/", include("apps.properties.urls")),
+
+    # Admin Login
+    path("api/token/", AdminTokenObtainPairView.as_view(), name="admin_token"),
+
+    # Refresh JWT token
+    path("api/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
 ]

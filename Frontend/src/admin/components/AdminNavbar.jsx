@@ -3,7 +3,7 @@ import { Search, Bell, UserCircle, Menu } from "lucide-react";
 
 function AdminNavbar({ onMenuClick }) {
   return (
-    <header className="h-16 bg-white border-b border-gray-200 px-3 sm:px-6 flex items-center justify-between">
+    <header className="h-16 bg-gray-100 border-b border-gray-400 px-3 sm:px-6 flex items-center justify-between">
 
       {/* Left Side */}
       <div className="flex items-center min-w-0">

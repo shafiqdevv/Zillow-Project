@@ -4,7 +4,6 @@ from pathlib import Path
 
 import dj_database_url
 
-
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
@@ -130,6 +129,7 @@ STORAGES = {
 # CORS Configuration
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
+    "http://localhost:5174",
     "http://localhost:5175",
 ]
 
@@ -148,11 +148,3 @@ REST_FRAMEWORK = {
 
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-
-
-
-
-
-
-
-# yby#q0w2$r_1=fae-7kt1+%m*xk2hdm40g=)0jfg%o1!8je%$m

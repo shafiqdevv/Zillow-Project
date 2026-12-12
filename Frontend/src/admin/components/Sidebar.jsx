@@ -40,19 +40,19 @@ const menuItems = [
 
 function Sidebar({onNavigate}) {
   return (
-    <aside className="fixed top-0 w-64 min-h-screen bg-slate-900 text-white flex flex-col">
+    <aside className="fixed top-0 w-64 min-h-screen bg-[#f5f8fc] shadow-lg text- flex flex-col">
       
       {/* Logo */}
       <div className="px-6 py-5 border-b border-slate-700">
         <h1 className="text-2xl font-bold">Zillow Admin</h1>
-        <p className="text-sm text-slate-400 mt-1">
+        <p className="text-sm text-slate-700 mt-1">
           Management Panel
         </p>
       </div>
 
       {/* Navigation */}
       <nav className="flex-1 px-4 py-6">
-        <p className="text-xs font-semibold text-slate-400 mb-4 px-3">
+        <p className="text-xs font-semibold text-slate-700 mb-4 px-3">
           MAIN MENU
         </p>
 
@@ -69,7 +69,7 @@ function Sidebar({onNavigate}) {
                   `flex items-center gap-3 px-3 py-3 rounded-lg transition ${
                     isActive
                       ? "bg-blue-600 text-white"
-                      : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                      : "text-slate-700 hover:bg-slate-600 hover:text-white"
                   }`
                 }
               >
@@ -81,7 +81,7 @@ function Sidebar({onNavigate}) {
         </div>
 
         {/* Preferences */}
-        <p className="text-xs font-semibold text-slate-400 mt-10 mb-4 px-3">
+        <p className="text-xs font-semibold text-slate-700 mt-10 mb-4 px-3">
           PREFERENCES
         </p>
 
@@ -91,7 +91,7 @@ function Sidebar({onNavigate}) {
             `flex items-center gap-3 px-3 py-3 rounded-lg transition ${
               isActive
                 ? "bg-blue-600 text-white"
-                : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                : "text-slate-700 hover:bg-slate-600 hover:text-white"
             }`
           }
         >
@@ -102,7 +102,7 @@ function Sidebar({onNavigate}) {
 
       {/* Logout */}
       <div className="p-4 border-t border-slate-700">
-        <button className="flex items-center gap-3 px-3 py-3 w-full rounded-lg text-slate-300 hover:bg-red-500/10 hover:text-red-400 transition">
+        <button className="flex items-center gap-3 px-3 py-3 w-full rounded-lg text-slate-700 hover:bg-red-500/10 hover:text-red-400 transition">
           <LogOut size={20} />
           <span className="font-medium">Logout</span>
         </button>
