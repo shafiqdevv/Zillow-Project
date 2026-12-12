@@ -1,4 +1,6 @@
-from rest_framework import generics
+
+from rest_framework import generics, permissions
+
 from .models import Property, Customer, Address
 from .serializers import (
     PropertySerializer,
@@ -6,7 +8,7 @@ from .serializers import (
     AddressSerializer,
 )
 from .permissions import IsAdminOrReadOnly
-
+from rest_framework.response import Response
 
 class PropertyListCreateView(generics.ListCreateAPIView):
     serializer_class = PropertySerializer
@@ -66,21 +68,49 @@ class PropertyDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [IsAdminOrReadOnly]
 
 
+# Customer Views
 class CustomerListCreateView(generics.ListCreateAPIView):
-    queryset = Customer.objects.all()
     serializer_class = CustomerSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return Customer.objects.filter(user=self.request.user)
+
+    def create(self, request, *args, **kwargs):
+        customer, created = Customer.objects.get_or_create(
+            user=request.user
+        )
+
+        serializer = self.get_serializer(customer)
+        return Response(serializer.data)
 
 
-class CustomerDetailView(generics.RetrieveUpdateDestroyAPIView):
-    queryset = Customer.objects.all()
+class CustomerDetailView(generics.RetrieveUpdateAPIView):
     serializer_class = CustomerSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return Customer.objects.filter(user=self.request.user)
 
 
+# Address Views (to be secured next)
 class AddressListCreateView(generics.ListCreateAPIView):
-    queryset = Address.objects.all()
     serializer_class = AddressSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return Address.objects.filter(customer__user=self.request.user)
+
+    def perform_create(self, serializer):
+        customer, created = Customer.objects.get_or_create(
+            user=self.request.user
+        )
+        serializer.save(customer=customer)
 
 
 class AddressDetailView(generics.RetrieveUpdateDestroyAPIView):
-    queryset = Address.objects.all()
     serializer_class = AddressSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return Address.objects.filter(customer__user=self.request.user)
