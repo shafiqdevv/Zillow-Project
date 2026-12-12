@@ -28,6 +28,8 @@ urlpatterns = [
 
     path("api/", include("apps.properties.urls")),
 
+    path("api/likes/", include("apps.likes.urls")),
+
     # Admin Login
     path("api/token/", AdminTokenObtainPairView.as_view(), name="admin_token"),
 
