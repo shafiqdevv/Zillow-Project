@@ -1,8 +1,7 @@
 
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
-
-from .models import Property, PropertyImage
+from .models import Property, PropertyImage, Customer, Address
 
 
 class PropertyImageSerializer(serializers.ModelSerializer):
@@ -61,3 +60,15 @@ class AdminTokenObtainPairSerializer(TokenObtainPairSerializer):
             )
 
         return data
+
+
+class CustomerSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Customer
+        fields = "__all__"
+
+
+class AddressSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Address
+        fields = "__all__"

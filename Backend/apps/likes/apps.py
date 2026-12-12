@@ -2,4 +2,6 @@ from django.apps import AppConfig
 
 
 class LikesConfig(AppConfig):
-    name = 'likes'
+    default_auto_field = 'django.db.models.BigAutoField'
+    name = 'apps.likes'
+    label = 'likes'

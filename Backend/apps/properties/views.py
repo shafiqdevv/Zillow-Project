@@ -1,8 +1,10 @@
-
 from rest_framework import generics
-
-from .models import Property
-from .serializers import PropertySerializer
+from .models import Property, Customer, Address
+from .serializers import (
+    PropertySerializer,
+    CustomerSerializer,
+    AddressSerializer,
+)
 from .permissions import IsAdminOrReadOnly
 
 
@@ -62,3 +64,23 @@ class PropertyDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Property.objects.all()
     serializer_class = PropertySerializer
     permission_classes = [IsAdminOrReadOnly]
+
+
+class CustomerListCreateView(generics.ListCreateAPIView):
+    queryset = Customer.objects.all()
+    serializer_class = CustomerSerializer
+
+
+class CustomerDetailView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Customer.objects.all()
+    serializer_class = CustomerSerializer
+
+
+class AddressListCreateView(generics.ListCreateAPIView):
+    queryset = Address.objects.all()
+    serializer_class = AddressSerializer
+
+
+class AddressDetailView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Address.objects.all()
+    serializer_class = AddressSerializer
