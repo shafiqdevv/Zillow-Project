@@ -68,8 +68,8 @@ function FindRentals() {
 
           setProperties(data);
         } catch (error) {
-          console.error("Error fetching properties:", error);
-          setError("Failed to load properties.");
+          // console.error("Error fetching properties:", error);
+          // setError("Failed to load properties.");
         } finally {
           setLoading(false);
         }
