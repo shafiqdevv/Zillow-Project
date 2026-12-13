@@ -1,6 +1,8 @@
 
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from django.contrib.auth.models import User
+
 from .models import Property, PropertyImage, Customer, Address
 
 
@@ -74,3 +76,46 @@ class AddressSerializer(serializers.ModelSerializer):
         model = Address
         fields = "__all__"
         read_only_fields = ("customer",)
+
+
+
+class RegisterSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True, min_length=8)
+
+    class Meta:
+        model = User
+        fields = ["id", "username", "email", "password"]
+
+    def validate_email(self, value):
+        if User.objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError(
+                "An account with this email already exists."
+            )
+        return value
+
+    def create(self, validated_data):
+        return User.objects.create_user(
+            username=validated_data["username"],
+            email=validated_data["email"],
+            password=validated_data["password"],
+        )
+
+
+class CustomerTokenObtainPairSerializer(TokenObtainPairSerializer):
+    email = serializers.EmailField(write_only=True)
+    username = serializers.CharField(required=False, write_only=True)
+
+    def validate(self, attrs):
+        email = attrs.get("email")
+
+        user = User.objects.filter(email__iexact=email).first()
+
+        if not user:
+            raise serializers.ValidationError(
+                "Email or password is incorrect."
+            )
+
+        attrs["username"] = user.username
+
+        return super().validate(attrs)
+

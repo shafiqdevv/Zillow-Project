@@ -1,45 +1,94 @@
 
-import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Eye, EyeOff } from "lucide-react";
+import api from "../services/api";
 
 export default function Login() {
+  const navigate = useNavigate();
+
   const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [step, setStep] = useState(1);
   const [isSignUp, setIsSignUp] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-  const handleContinue = (e) => {
+  const handleContinue = async (e) => {
     e.preventDefault();
+    setError("");
 
-    if (!validEmail) return;
+    if (!validEmail) {
+      setError("Please enter a valid email address.");
+      return;
+    }
 
     if (step === 1) {
+      if (isSignUp && !username.trim()) {
+        setError("Please enter a username.");
+        return;
+      }
+
       setStep(2);
       return;
     }
 
-    console.log({
-      email,
-      password,
-      isSignUp,
-    });
-  };
+    if (password.length < 8) {
+      setError("Password must contain at least 8 characters.");
+      return;
+    }
 
-  const handleGoogle = () => {
-    console.log("Continue with Google");
-  };
+    try {
+      setLoading(true);
 
-  const handleApple = () => {
-    console.log("Continue with Apple");
+      if (isSignUp) {
+        await api.post("register/", {
+          username: username.trim(),
+          email: email.trim(),
+          password,
+        });
+      }
+
+      const response = await api.post("customer/token/", {
+        email: email.trim(),
+        password,
+      });
+
+      localStorage.setItem("customerAccess", response.data.access);
+      localStorage.setItem("customerRefresh", response.data.refresh);
+
+      navigate("/");
+    } catch (err) {
+      console.error("Authentication error:", err);
+
+      const data = err.response?.data;
+
+      if (data) {
+        const firstError = Object.values(data).flat()[0];
+        setError(
+          typeof firstError === "string"
+            ? firstError
+            : "Something went wrong. Please try again."
+        );
+      } else {
+        setError("Cannot connect to the server. Please try again.");
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   const resetForm = () => {
     setEmail("");
+    setUsername("");
     setPassword("");
     setStep(1);
+    setError("");
+    setShowPassword(false);
     setIsSignUp((prev) => !prev);
   };
 
@@ -73,12 +122,11 @@ export default function Login() {
           </svg>
 
           <span className="text-[34px] font-bold tracking-tight text-[#111827]">
-            Zillow
-            <sup className="text-[9px] ml-0.5">®</sup>
+            Zillow<sup className="text-[9px] ml-0.5">®</sup>
           </span>
         </a>
 
-        {/* FORM CONTENT */}
+        {/* FORM */}
         <div className="w-full max-w-[460px]">
 
           <h1 className="text-[27px] font-bold text-[#111827] mb-5">
@@ -88,7 +136,7 @@ export default function Login() {
           <form onSubmit={handleContinue}>
 
             {/* EMAIL */}
-            <div className="mb-2">
+            <div className="mb-4">
               <label className="block text-[18px] font-semibold text-[#111827] mb-2">
                 Email Address <span className="text-red-600">*</span>
               </label>
@@ -97,11 +145,28 @@ export default function Login() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder=""
                 required
-                className="w-full h-12 border border-[#858B9B] rounded-[17px] px-5 text-lg outline-none transition-all focus:border-[#006AFF] focus:ring-1 focus:ring-[#006AFF]"
+                className="w-full h-12 border border-[#858B9B] rounded-[17px] px-5 text-lg outline-none focus:border-[#006AFF] focus:ring-1 focus:ring-[#006AFF]"
               />
             </div>
+
+            {/* USERNAME */}
+            {isSignUp && step === 1 && (
+              <div className="mb-5">
+                <label className="block text-[18px] font-semibold text-[#111827] mb-2">
+                  Username <span className="text-red-600">*</span>
+                </label>
+
+                <input
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
+                  minLength={3}
+                  className="w-full h-12 border border-[#858B9B] rounded-[17px] px-5 text-lg outline-none focus:border-[#006AFF] focus:ring-1 focus:ring-[#006AFF]"
+                />
+              </div>
+            )}
 
             {/* PASSWORD */}
             {step === 2 && (
@@ -117,36 +182,59 @@ export default function Login() {
                     onChange={(e) => setPassword(e.target.value)}
                     required
                     minLength={8}
-                    className="w-full h-12 border border-[#858B9B] rounded-[17px] px-5 pr-16 text-lg outline-none transition-all focus:border-[#006AFF] focus:ring-1 focus:ring-[#006AFF]"
+                    className="w-full h-12 border border-[#858B9B] rounded-[17px] px-5 pr-16 text-lg outline-none focus:border-[#006AFF] focus:ring-1 focus:ring-[#006AFF]"
                   />
 
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-5 top-1/2 -translate-y-1/2 text-sm text-[#006AFF] font-semibold"
+                    className="absolute right-5 top-1/2 -translate-y-1/2 text-[#006AFF]"
                   >
-                    {showPassword ? <EyeOff size={20} color="black"/> : <Eye size={20} color="black"/>}
+                    {showPassword ? (
+                      <EyeOff size={20} color="black" />
+                    ) : (
+                      <Eye size={20} color="black" />
+                    )}
                   </button>
                 </div>
               </div>
             )}
 
+            {/* ERROR */}
+            {error && (
+              <p className="text-red-600 text-sm mb-4">
+                {error}
+              </p>
+            )}
+
             {/* CONTINUE */}
             <button
               type="submit"
-              disabled={!validEmail || (step === 2 && password.length < 8)}
-              className="w-full h-12 rounded-[17px] bg-[#006AFF] text-white text-[22px] font-bold transition-all hover:bg-[#0054CC] disabled:bg-[#9BB5F0] disabled:cursor-not-allowed"
+              disabled={
+                loading ||
+                !validEmail ||
+                (isSignUp && step === 1 && !username.trim()) ||
+                (step === 2 && password.length < 8)
+              }
+              className="w-full h-12 rounded-[17px] bg-[#006AFF] text-white text-[22px] font-bold hover:bg-[#0054CC] disabled:bg-[#9BB5F0] disabled:cursor-not-allowed"
             >
-              Continue
+              {loading
+                ? "Please wait..."
+                : step === 1
+                  ? "Continue"
+                  : isSignUp
+                    ? "Create account"
+                    : "Sign in"}
             </button>
 
           </form>
 
-          {/* CREATE ACCOUNT */}
+          {/* SWITCH ACCOUNT MODE */}
           <p className="text-[19px] mt-6 text-[#111827]">
             {isSignUp ? "Already have an account?" : "New to Zillow?"}
 
             <button
+              type="button"
               onClick={resetForm}
               className="text-[#0059D6] font-bold ml-1 hover:underline"
             >
@@ -164,39 +252,25 @@ export default function Login() {
           {/* GOOGLE */}
           <button
             type="button"
-            onClick={handleGoogle}
-            className="w-full h-12 border border-[#858B9B] rounded-[17px] flex items-center px-5 gap-3 md:text-[21px] text-[#111827] hover:bg-gray-50 transition-all mb-3"
+            onClick={() => setError("Google login is not configured yet.")}
+            className="w-full h-12 border border-[#858B9B] rounded-[17px] flex items-center px-5 gap-3 md:text-[21px] text-[#111827] hover:bg-gray-50 mb-3"
           >
-            <svg viewBox="0 0 48 48" className="w-6 h-6">
-              <path fill="#FFC107" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.9 6.1-15Z"/>
-              <path fill="#4285F4" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/>
-              <path fill="#34A853" d="M12.6 27.5a12 12 0 0 1 0-7.1v-5.3H5.8a20 20 0 0 0 0 17.7l6.8-5.3Z"/>
-              <path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.9-5.9A19.7 19.7 0 0 0 24 4a20 20 0 0 0-18.2 11.1l6.8 5.3c1.6-4.8 6.1-8.3 11.4-8.3Z"/>
-            </svg>
-
             Continue with Google
           </button>
 
           {/* APPLE */}
           <button
             type="button"
-            onClick={handleApple}
-            className="w-full h-12 border border-[#858B9B] rounded-[17px] flex items-center px-5 gap-3 md:text-[21px] text-[#111827] hover:bg-gray-50 transition-all"
+            onClick={() => setError("Apple login is not configured yet.")}
+            className="w-full h-12 border border-[#858B9B] rounded-[17px] flex items-center px-5 gap-3 md:text-[21px] text-[#111827] hover:bg-gray-50"
           >
-            <svg viewBox="0 0 24 24" className="w-6 h-6 fill-black">
-              <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.43.61-2.19.43-3.05-.35C2.8 15.24 3.46 7.55 8.94 7.27c1.32.07 2.24.73 3.01.78 1.14-.23 2.23-.9 3.45-.82 1.47.12 2.57.7 3.3 1.75-3.04 1.82-2.32 5.82.47 6.94-.56 1.49-1.28 2.97-2.12 4.36ZM11.95 7.21c-.14-2.22 1.65-4.05 3.7-4.21.29 2.55-2.31 4.47-3.7 4.21Z"/>
-            </svg>
-
             Continue with Apple
           </button>
 
           {/* TERMS */}
           <p className="text-[16px] text-[#111827] mt-7">
             By submitting, I accept Zillow's{" "}
-            <a
-              href="#terms"
-              className="text-[#0059D6] font-semibold hover:underline"
-            >
+            <a href="#terms" className="text-[#0059D6] font-semibold hover:underline">
               terms of use
             </a>
           </p>

@@ -6,9 +6,11 @@ from .serializers import (
     PropertySerializer,
     CustomerSerializer,
     AddressSerializer,
+    RegisterSerializer,
 )
 from .permissions import IsAdminOrReadOnly
 from rest_framework.response import Response
+from django.contrib.auth.models import User
 
 class PropertyListCreateView(generics.ListCreateAPIView):
     serializer_class = PropertySerializer
@@ -114,3 +116,8 @@ class AddressDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def get_queryset(self):
         return Address.objects.filter(customer__user=self.request.user)
+
+class RegisterView(generics.CreateAPIView):
+    queryset = User.objects.all()
+    serializer_class = RegisterSerializer
+    permission_classes = [permissions.AllowAny]
