@@ -7,10 +7,12 @@ from .serializers import (
     CustomerSerializer,
     AddressSerializer,
     RegisterSerializer,
+    UserSerializer
 )
 from .permissions import IsAdminOrReadOnly
 from rest_framework.response import Response
 from django.contrib.auth.models import User
+
 
 class PropertyListCreateView(generics.ListCreateAPIView):
     serializer_class = PropertySerializer
@@ -121,3 +123,14 @@ class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]
+
+class UserListView(generics.ListAPIView):
+    queryset = User.objects.all().order_by("-date_joined")
+    serializer_class = UserSerializer
+    permission_classes = [permissions.IsAdminUser]
+
+
+class UserDeleteView(generics.DestroyAPIView):
+    queryset = User.objects.all()
+    serializer_class = UserSerializer
+    permission_classes = [permissions.IsAdminUser]

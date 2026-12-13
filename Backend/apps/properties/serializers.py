@@ -167,3 +167,23 @@ class CustomerTokenObtainPairSerializer(TokenObtainPairSerializer):
         attrs["username"] = user.username
 
         return super().validate(attrs)
+
+
+
+class UserSerializer(serializers.ModelSerializer):
+
+    role = serializers.SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = [
+            "id",
+            "username",
+            "email",
+            "is_staff",
+            "date_joined",
+            "role",
+        ]
+
+    def get_role(self, obj):
+        return "Admin" if obj.is_staff else "User"
