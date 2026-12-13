@@ -31,6 +31,7 @@ import EditProperty from "./admin/pages/EditProperty";
 import Inquiries from "./admin/pages/Inquiries";
 import Settings from "./admin/pages/Settings";
 import Users from "./admin/pages/Users";
+import Tags from "./admin/pages/Tags";
 
 function AppLayout({ children, fillScreen = false }) {
   return (
@@ -180,6 +181,7 @@ function App() {
             <Route path="inquiries" element={<Inquiries />} />
             <Route path="users" element={<Users />} />
             <Route path="settings" element={<Settings />} />
+            <Route path="tags" element={<Tags />} />
           </Route>
         </Route>
       </Routes>

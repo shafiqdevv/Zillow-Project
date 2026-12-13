@@ -15,9 +15,7 @@ api.interceptors.request.use(
       accessToken = localStorage.getItem("customerAccess");
     } else if (
       url.startsWith("token/") ||
-      url.startsWith("properties/") ||
-      url.startsWith("tags/") ||
-      url.startsWith("likes/")
+      url.startsWith("properties/")
     ) {
       accessToken = null;
     } else {

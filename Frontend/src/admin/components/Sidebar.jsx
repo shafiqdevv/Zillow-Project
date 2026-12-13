@@ -6,6 +6,7 @@ import {
   PlusCircle,
   MessageSquare,
   Users,
+  Tags,
   Settings,
   LogOut,
 } from "lucide-react";
@@ -36,12 +37,16 @@ const menuItems = [
     path: "/admin/users",
     icon: Users,
   },
+  {
+    name: "Tags",
+    path: "/admin/tags",
+    icon: Tags,
+  },
 ];
 
-function Sidebar({onNavigate}) {
+function Sidebar({ onNavigate }) {
   return (
     <aside className="fixed top-0 w-64 min-h-screen bg-[#f5f8fc] shadow-lg text- flex flex-col">
-      
       {/* Logo */}
       <div className="px-6 py-5 border-b border-slate-700">
         <h1 className="text-2xl font-bold">Zillow Admin</h1>
