@@ -130,7 +130,7 @@ STORAGES = {
 
 # CORS Configuration
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:5174",
+    "http://localhost:5177",
 ]
 
 production_frontend = os.environ.get("FRONTEND_URL")

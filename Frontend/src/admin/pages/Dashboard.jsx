@@ -12,11 +12,17 @@ import {
 } from "lucide-react";
 
 import { getProperties } from "../../services/propertyService";
+import { getUsers } from "../../services/userService";
 
 function Dashboard() {
   const [properties, setProperties] = useState([]);
+  const [users, setUsers] = useState([]);
+
   const [loading, setLoading] = useState(true);
+  const [usersLoading, setUsersLoading] = useState(true);
+
   const [error, setError] = useState("");
+  const [usersError, setUsersError] = useState("");
 
   useEffect(function () {
     async function fetchProperties() {
@@ -25,7 +31,10 @@ function Dashboard() {
         setError("");
 
         const data = await getProperties();
-        setProperties(data);
+
+        setProperties(
+          Array.isArray(data) ? data : data.results || []
+        );
       } catch (error) {
         console.error("Error fetching properties:", error);
         setError("Failed to load properties.");
@@ -34,7 +43,26 @@ function Dashboard() {
       }
     }
 
+    async function fetchUsers() {
+      try {
+        setUsersLoading(true);
+        setUsersError("");
+
+        const data = await getUsers();
+
+        setUsers(
+          Array.isArray(data) ? data : data.results || []
+        );
+      } catch (error) {
+        console.error("Error fetching users:", error);
+        setUsersError("Failed to load users.");
+      } finally {
+        setUsersLoading(false);
+      }
+    }
+
     fetchProperties();
+    fetchUsers();
   }, []);
 
   const stats = [
@@ -46,7 +74,7 @@ function Dashboard() {
     },
     {
       title: "Total Users",
-      value: "450",
+      value: usersLoading ? "..." : users.length,
       icon: Users,
       color: "bg-green-100 text-green-600",
     },
@@ -150,6 +178,12 @@ function Dashboard() {
           );
         })}
       </div>
+
+      {usersError && (
+        <p className="rounded-lg bg-red-50 p-4 text-red-600">
+          {usersError}
+        </p>
+      )}
 
       {/* Recent Properties */}
       <section className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
