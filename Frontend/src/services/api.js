@@ -5,13 +5,29 @@ const api = axios.create({
   baseURL: "http://127.0.0.1:8000/api/",
 });
 
-// Attach Admin access token to requests
 api.interceptors.request.use(
   (config) => {
-    const accessToken = localStorage.getItem("adminAccess");
+    const url = config.url || "";
+
+    let accessToken = null;
+
+    if (url.startsWith("customer/")) {
+      accessToken = localStorage.getItem("customerAccess");
+    } else if (
+      url.startsWith("token/") ||
+      url.startsWith("properties/") ||
+      url.startsWith("tags/") ||
+      url.startsWith("likes/")
+    ) {
+      accessToken = null;
+    } else {
+      accessToken = localStorage.getItem("adminAccess");
+    }
 
     if (accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`;
+    } else {
+      delete config.headers.Authorization;
     }
 
     return config;

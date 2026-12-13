@@ -1,8 +1,8 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Menu, X, ChevronRight } from "lucide-react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 
 import {
   mobileNavigation,
@@ -14,6 +14,19 @@ import NavbarItems from "./NabvarItem";
 function NavBar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeItem, setActiveItem] = useState("Buy");
+  const [isLoggedIn, setIsLoggedIn] = useState(
+    Boolean(localStorage.getItem("customerAccess"))
+  );
+
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // Check login status whenever the route changes
+  useEffect(() => {
+    setIsLoggedIn(
+      Boolean(localStorage.getItem("customerAccess"))
+    );
+  }, [location]);
 
   const activeContent = mobileNavigation[activeItem] ?? {
     link: "/",
@@ -22,6 +35,17 @@ function NavBar() {
 
   const closeMenu = () => {
     setMenuOpen(false);
+  };
+
+  // Logout customer
+  const handleLogout = () => {
+    localStorage.removeItem("customerAccess");
+    localStorage.removeItem("customerRefresh");
+
+    setIsLoggedIn(false);
+    closeMenu();
+
+    navigate("/");
   };
 
   return (
@@ -61,7 +85,10 @@ function NavBar() {
 
         {/* Logo */}
 
-        <NavLink to={'/'} className="bg-black/40 backdrop-blur-md rounded-xl p-2">
+        <NavLink
+          to="/"
+          className="bg-black/40 backdrop-blur-md rounded-xl p-2"
+        >
           <img
             src="https://www.zillowstatic.com/s3/pfs/static/z-logo-default-visual-refresh.svg"
             alt="Zillow"
@@ -88,23 +115,50 @@ function NavBar() {
             Get help
           </NavLink>
 
+          {isLoggedIn ? (
+            <>
+              <NavLink
+                to="/favoritesPage"
+                className="text-blue-700 font-bold text-sm hover:underline"
+              >
+                My Account
+              </NavLink>
+
+              <button
+                onClick={handleLogout}
+                className="bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-bold cursor-pointer hover:bg-blue-800"
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <NavLink
+              to="/login"
+              className="bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-bold cursor-pointer hover:bg-blue-800"
+            >
+              Sign in
+            </NavLink>
+          )}
+        </div>
+
+        {/* Mobile Sign In / Account */}
+
+        {isLoggedIn ? (
+          <button
+            onClick={handleLogout}
+            className="lg:hidden bg-white text-blue-700 px-5 py-3 rounded-2xl text-sm font-bold"
+          >
+            Logout
+          </button>
+        ) : (
           <NavLink
             to="/login"
-            className="bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-bold cursor-pointer hover:bg-blue-800"
+            onClick={closeMenu}
+            className="lg:hidden bg-white text-blue-700 px-5 py-3 rounded-2xl text-sm font-bold"
           >
             Sign in
           </NavLink>
-        </div>
-
-        {/* Mobile Sign In */}
-
-        <NavLink
-          to="/login"
-          onClick={closeMenu}
-          className="lg:hidden bg-white text-blue-700 px-5 py-3 rounded-2xl text-sm font-bold"
-        >
-          Sign in
-        </NavLink>
+        )}
       </div>
 
       {/* Mobile Navigation */}
@@ -162,8 +216,6 @@ function NavBar() {
                     transition={{ duration: 0.2 }}
                     className="flex flex-col gap-7"
                   >
-                    {/* Main Item Link */}
-
                     <NavLink
                       to={activeContent.link}
                       onClick={closeMenu}
@@ -171,8 +223,6 @@ function NavBar() {
                     >
                       {activeItem}
                     </NavLink>
-
-                    {/* Sections */}
 
                     {activeContent.sections.map(
                       (section, index) => (

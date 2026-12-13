@@ -6,13 +6,23 @@ from django.contrib.auth.models import User
 from .models import Property, PropertyImage, Customer, Address
 
 
+# ==============================
+# Property Image Serializer
+# ==============================
+
 class PropertyImageSerializer(serializers.ModelSerializer):
+
     class Meta:
         model = PropertyImage
         fields = ["id", "image"]
 
 
+# ==============================
+# Property Serializer
+# ==============================
+
 class PropertySerializer(serializers.ModelSerializer):
+
     images = PropertyImageSerializer(many=True, required=False)
 
     class Meta:
@@ -21,6 +31,7 @@ class PropertySerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         images_data = validated_data.pop("images", [])
+
         property = Property.objects.create(**validated_data)
 
         for image_data in images_data:
@@ -51,6 +62,10 @@ class PropertySerializer(serializers.ModelSerializer):
         return instance
 
 
+# ==============================
+# Admin Login Serializer
+# ==============================
+
 class AdminTokenObtainPairSerializer(TokenObtainPairSerializer):
 
     def validate(self, attrs):
@@ -64,23 +79,40 @@ class AdminTokenObtainPairSerializer(TokenObtainPairSerializer):
         return data
 
 
+# ==============================
+# Customer Serializer
+# ==============================
+
 class CustomerSerializer(serializers.ModelSerializer):
+
     class Meta:
         model = Customer
         fields = "__all__"
         read_only_fields = ("user",)
 
 
+# ==============================
+# Address Serializer
+# ==============================
+
 class AddressSerializer(serializers.ModelSerializer):
+
     class Meta:
         model = Address
         fields = "__all__"
         read_only_fields = ("customer",)
 
 
+# ==============================
+# Register Serializer
+# ==============================
 
 class RegisterSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True, min_length=8)
+
+    password = serializers.CharField(
+        write_only=True,
+        min_length=8
+    )
 
     class Meta:
         model = User
@@ -91,6 +123,7 @@ class RegisterSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 "An account with this email already exists."
             )
+
         return value
 
     def create(self, validated_data):
@@ -101,16 +134,32 @@ class RegisterSerializer(serializers.ModelSerializer):
         )
 
 
+# ==============================
+# Customer Login Serializer
+# ==============================
+
 class CustomerTokenObtainPairSerializer(TokenObtainPairSerializer):
+
+    username = serializers.CharField(
+        required=False,
+        write_only=True
+    )
+
     email = serializers.EmailField(write_only=True)
-    username = serializers.CharField(required=False, write_only=True)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].required = False
 
     def validate(self, attrs):
         email = attrs.get("email")
+        password = attrs.get("password")
 
-        user = User.objects.filter(email__iexact=email).first()
+        user = User.objects.filter(
+            email__iexact=email
+        ).first()
 
-        if not user:
+        if not user or not user.check_password(password):
             raise serializers.ValidationError(
                 "Email or password is incorrect."
             )
@@ -118,4 +167,3 @@ class CustomerTokenObtainPairSerializer(TokenObtainPairSerializer):
         attrs["username"] = user.username
 
         return super().validate(attrs)
-

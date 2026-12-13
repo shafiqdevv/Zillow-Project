@@ -1,292 +1,276 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
 import { Eye, EyeOff } from "lucide-react";
 import api from "../services/api";
 
 export default function Login() {
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState("");
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [step, setStep] = useState(1);
   const [isSignUp, setIsSignUp] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [serverError, setServerError] = useState("");
 
-  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    mode: "onTouched",
+  });
 
-  const handleContinue = async (e) => {
-    e.preventDefault();
-    setError("");
-
-    if (!validEmail) {
-      setError("Please enter a valid email address.");
-      return;
-    }
-
-    if (step === 1) {
-      if (isSignUp && !username.trim()) {
-        setError("Please enter a username.");
-        return;
-      }
-
-      setStep(2);
-      return;
-    }
-
-    if (password.length < 8) {
-      setError("Password must contain at least 8 characters.");
-      return;
-    }
+  const onSubmit = async (data) => {
+    setServerError("");
 
     try {
-      setLoading(true);
-
+      // CREATE ACCOUNT
       if (isSignUp) {
         await api.post("register/", {
-          username: username.trim(),
-          email: email.trim(),
-          password,
+          username: data.username.trim(),
+          email: data.email.trim(),
+          password: data.password,
         });
       }
 
+      // SIGN IN
       const response = await api.post("customer/token/", {
-        email: email.trim(),
-        password,
+        email: data.email.trim(),
+        password: data.password,
       });
 
+      // SAVE TOKENS
       localStorage.setItem("customerAccess", response.data.access);
       localStorage.setItem("customerRefresh", response.data.refresh);
 
-      navigate("/");
+      // GO TO HOME PAGE
+      navigate("/", { replace: true });
     } catch (err) {
+      console.error("STATUS:", err.response?.status);
+      console.error(
+        "BACKEND RESPONSE:",
+        JSON.stringify(err.response?.data, null, 2),
+      );
+
+      setServerError(
+        JSON.stringify(err.response?.data || "Server connection failed"),
+      );
       console.error("Authentication error:", err);
+      console.error("Server response:", err.response?.data);
 
       const data = err.response?.data;
 
       if (data) {
         const firstError = Object.values(data).flat()[0];
-        setError(
+
+        setServerError(
           typeof firstError === "string"
             ? firstError
-            : "Something went wrong. Please try again."
+            : "Something went wrong. Please try again.",
         );
       } else {
-        setError("Cannot connect to the server. Please try again.");
+        setServerError("Unable to connect to the server.");
       }
-    } finally {
-      setLoading(false);
     }
   };
 
-  const resetForm = () => {
-    setEmail("");
-    setUsername("");
-    setPassword("");
-    setStep(1);
-    setError("");
+  const toggleMode = () => {
+    setIsSignUp((previous) => !previous);
+    setServerError("");
+    reset();
     setShowPassword(false);
-    setIsSignUp((prev) => !prev);
   };
 
   return (
     <div className="min-h-screen w-full flex bg-white font-sans">
+      {/* LEFT SIDE - LOGIN FORM */}
+      <div className="w-full lg:w-[40%] xl:w-[38%] min-h-screen flex flex-col justify-center px-6 sm:px-12 lg:px-14 xl:px-20 py-10">
+        <div className="w-full max-w-[460px] mx-auto">
+          {/* ZILLOW LOGO */}
+          <a href="/" className="flex items-center gap-2 w-fit mb-10">
+            <svg
+              width="34"
+              height="38"
+              viewBox="0 0 31 34"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path d="M3 12.5L22.5 1L29 8L9 20L3 12.5Z" fill="#006AFF" />
+              <path d="M2 16L28 5V29L2 33V16Z" fill="#006AFF" />
+              <path d="M9 23L22 15V25L9 28V23Z" fill="white" />
+            </svg>
 
-      {/* LEFT SIDE */}
-      <div className="w-full lg:w-[38%] xl:w-[37.5%] min-h-screen flex flex-col px-6 sm:px-12 lg:px-14 xl:px-20 py-8">
+            <span className="text-3xl font-bold tracking-tight text-[#111827]">
+              Zillow<sup className="text-[9px]">®</sup>
+            </span>
+          </a>
 
-        {/* LOGO */}
-        <a href="/" className="flex items-center gap-1 w-fit mb-1">
-          <svg
-            width="31"
-            height="34"
-            viewBox="0 0 31 34"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M3 12.5L22.5 1L29 8L9 20L3 12.5Z"
-              fill="#006AFF"
-            />
-            <path
-              d="M2 16L28 5V29L2 33V16Z"
-              fill="#006AFF"
-            />
-            <path
-              d="M9 23L22 15V25L9 28V23Z"
-              fill="white"
-            />
-          </svg>
-
-          <span className="text-[34px] font-bold tracking-tight text-[#111827]">
-            Zillow<sup className="text-[9px] ml-0.5">®</sup>
-          </span>
-        </a>
-
-        {/* FORM */}
-        <div className="w-full max-w-[460px]">
-
-          <h1 className="text-[27px] font-bold text-[#111827] mb-5">
-            {isSignUp ? "Create account" : "Sign in"}
+          {/* HEADING */}
+          <h1 className="text-3xl font-bold text-[#111827] mb-2">
+            {isSignUp ? "Create your account" : "Welcome back"}
           </h1>
 
-          <form onSubmit={handleContinue}>
+          <p className="text-gray-600 mb-8">
+            {isSignUp
+              ? "Create an account to find your place."
+              : "Sign in to continue to Zillow."}
+          </p>
 
-            {/* EMAIL */}
-            <div className="mb-4">
-              <label className="block text-[18px] font-semibold text-[#111827] mb-2">
-                Email Address <span className="text-red-600">*</span>
-              </label>
-
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="w-full h-12 border border-[#858B9B] rounded-[17px] px-5 text-lg outline-none focus:border-[#006AFF] focus:ring-1 focus:ring-[#006AFF]"
-              />
-            </div>
-
+          {/* FORM */}
+          <form onSubmit={handleSubmit(onSubmit)} noValidate>
             {/* USERNAME */}
-            {isSignUp && step === 1 && (
+            {isSignUp && (
               <div className="mb-5">
-                <label className="block text-[18px] font-semibold text-[#111827] mb-2">
-                  Username <span className="text-red-600">*</span>
+                <label className="block text-sm font-semibold mb-2 text-gray-800">
+                  Username
                 </label>
 
                 <input
                   type="text"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  required
-                  minLength={3}
-                  className="w-full h-12 border border-[#858B9B] rounded-[17px] px-5 text-lg outline-none focus:border-[#006AFF] focus:ring-1 focus:ring-[#006AFF]"
+                  placeholder="Enter your username"
+                  autoComplete="username"
+                  className="w-full h-12 border border-gray-300 rounded-xl px-4 outline-none focus:border-[#006AFF] focus:ring-1 focus:ring-[#006AFF]"
+                  {...register("username", {
+                    required: "Username is required.",
+                    minLength: {
+                      value: 3,
+                      message: "Username must contain at least 3 characters.",
+                    },
+                  })}
                 />
+
+                {errors.username && (
+                  <p className="text-red-600 text-sm mt-1">
+                    {errors.username.message}
+                  </p>
+                )}
               </div>
             )}
+
+            {/* EMAIL */}
+            <div className="mb-5">
+              <label className="block text-sm font-semibold mb-2 text-gray-800">
+                Email Address
+              </label>
+
+              <input
+                type="email"
+                placeholder="Enter your email"
+                autoComplete="email"
+                className="w-full h-12 border border-gray-300 rounded-xl px-4 outline-none focus:border-[#006AFF] focus:ring-1 focus:ring-[#006AFF]"
+                {...register("email", {
+                  required: "Email address is required.",
+                  pattern: {
+                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                    message: "Please enter a valid email address.",
+                  },
+                })}
+              />
+
+              {errors.email && (
+                <p className="text-red-600 text-sm mt-1">
+                  {errors.email.message}
+                </p>
+              )}
+            </div>
 
             {/* PASSWORD */}
-            {step === 2 && (
-              <div className="mb-5">
-                <label className="block text-[18px] font-semibold text-[#111827] mb-2">
-                  Password <span className="text-red-600">*</span>
-                </label>
+            <div className="mb-5">
+              <label className="block text-sm font-semibold mb-2 text-gray-800">
+                Password
+              </label>
 
-                <div className="relative">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    minLength={8}
-                    className="w-full h-12 border border-[#858B9B] rounded-[17px] px-5 pr-16 text-lg outline-none focus:border-[#006AFF] focus:ring-1 focus:ring-[#006AFF]"
-                  />
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Enter your password"
+                  autoComplete={isSignUp ? "new-password" : "current-password"}
+                  className="w-full h-12 border border-gray-300 rounded-xl px-4 pr-12 outline-none focus:border-[#006AFF] focus:ring-1 focus:ring-[#006AFF]"
+                  {...register("password", {
+                    required: "Password is required.",
+                    minLength: {
+                      value: 8,
+                      message: "Password must contain at least 8 characters.",
+                    },
+                  })}
+                />
 
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-5 top-1/2 -translate-y-1/2 text-[#006AFF]"
-                  >
-                    {showPassword ? (
-                      <EyeOff size={20} color="black" />
-                    ) : (
-                      <Eye size={20} color="black" />
-                    )}
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((previous) => !previous)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-600"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                </button>
+              </div>
+
+              {errors.password && (
+                <p className="text-red-600 text-sm mt-1">
+                  {errors.password.message}
+                </p>
+              )}
+            </div>
+
+            {/* SERVER ERROR */}
+            {serverError && (
+              <div className="mb-5 rounded-lg bg-red-50 border border-red-200 px-4 py-3">
+                <p className="text-red-600 text-sm">{serverError}</p>
               </div>
             )}
 
-            {/* ERROR */}
-            {error && (
-              <p className="text-red-600 text-sm mb-4">
-                {error}
-              </p>
-            )}
-
-            {/* CONTINUE */}
+            {/* SUBMIT BUTTON */}
             <button
               type="submit"
-              disabled={
-                loading ||
-                !validEmail ||
-                (isSignUp && step === 1 && !username.trim()) ||
-                (step === 2 && password.length < 8)
-              }
-              className="w-full h-12 rounded-[17px] bg-[#006AFF] text-white text-[22px] font-bold hover:bg-[#0054CC] disabled:bg-[#9BB5F0] disabled:cursor-not-allowed"
+              disabled={isSubmitting}
+              className="w-full h-12 rounded-xl bg-[#006AFF] text-white text-lg font-bold hover:bg-[#0054CC] disabled:bg-blue-300 disabled:cursor-not-allowed transition"
             >
-              {loading
+              {isSubmitting
                 ? "Please wait..."
-                : step === 1
-                  ? "Continue"
-                  : isSignUp
-                    ? "Create account"
-                    : "Sign in"}
+                : isSignUp
+                  ? "Create account"
+                  : "Sign in"}
             </button>
-
           </form>
 
-          {/* SWITCH ACCOUNT MODE */}
-          <p className="text-[19px] mt-6 text-[#111827]">
-            {isSignUp ? "Already have an account?" : "New to Zillow?"}
+          {/* SWITCH MODE */}
+          <p className="text-center text-gray-700 mt-7">
+            {isSignUp ? "Already have an account?" : "Don't have an account?"}
 
             <button
               type="button"
-              onClick={resetForm}
+              onClick={toggleMode}
               className="text-[#0059D6] font-bold ml-1 hover:underline"
             >
               {isSignUp ? "Sign in" : "Create account"}
             </button>
           </p>
 
-          {/* DIVIDER */}
-          <div className="flex items-center gap-4 my-7">
-            <div className="flex-1 h-[1.5px] bg-[#454B59]" />
-            <span className="text-[#454B59] text-lg">OR</span>
-            <div className="flex-1 h-[1.5px] bg-[#454B59]" />
-          </div>
-
-          {/* GOOGLE */}
-          <button
-            type="button"
-            onClick={() => setError("Google login is not configured yet.")}
-            className="w-full h-12 border border-[#858B9B] rounded-[17px] flex items-center px-5 gap-3 md:text-[21px] text-[#111827] hover:bg-gray-50 mb-3"
-          >
-            Continue with Google
-          </button>
-
-          {/* APPLE */}
-          <button
-            type="button"
-            onClick={() => setError("Apple login is not configured yet.")}
-            className="w-full h-12 border border-[#858B9B] rounded-[17px] flex items-center px-5 gap-3 md:text-[21px] text-[#111827] hover:bg-gray-50"
-          >
-            Continue with Apple
-          </button>
-
           {/* TERMS */}
-          <p className="text-[16px] text-[#111827] mt-7">
-            By submitting, I accept Zillow's{" "}
-            <a href="#terms" className="text-[#0059D6] font-semibold hover:underline">
-              terms of use
+          <p className="text-xs text-gray-500 mt-8 text-center leading-5">
+            By continuing, you agree to Zillow's{" "}
+            <a href="#terms" className="text-[#0059D6] font-semibold">
+              Terms of Use
+            </a>{" "}
+            and{" "}
+            <a href="#privacy" className="text-[#0059D6] font-semibold">
+              Privacy Policy
             </a>
+            .
           </p>
-
         </div>
       </div>
 
-      {/* RIGHT SIDE IMAGE */}
-      <div className="hidden lg:block flex-1 min-h-screen relative overflow-hidden">
+      {/* RIGHT SIDE - EXISTING IMAGE */}
+      <div className="hidden lg:block flex-1 min-h-screen relative">
         <img
           src="/loginImage.png"
-          alt="Family enjoying time together in their home garden"
-          className="absolute inset-0 w-full h-full object-cover object-center"
+          alt="Family enjoying their home"
+          className="absolute inset-0 w-full h-full object-cover"
         />
-      </div>
 
+        <div className="absolute inset-0 bg-black/10" />
+      </div>
     </div>
   );
 }
