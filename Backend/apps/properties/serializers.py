@@ -4,6 +4,7 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from django.contrib.auth.models import User
 
 from .models import Property, PropertyImage, Customer, Address
+from apps.tags.models import Tag, TaggedItem
 
 
 # ==============================
@@ -18,6 +19,17 @@ class PropertyImageSerializer(serializers.ModelSerializer):
 
 
 # ==============================
+# Property Tag Serializer
+# ==============================
+
+class PropertyTagSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Tag
+        fields = ["id", "name"]
+
+
+# ==============================
 # Property Serializer
 # ==============================
 
@@ -25,14 +37,35 @@ class PropertySerializer(serializers.ModelSerializer):
 
     images = PropertyImageSerializer(many=True, required=False)
 
+    tags = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=Tag.objects.all(),
+        required=False,
+        write_only=True
+    )
+
+    tag_details = PropertyTagSerializer(
+        source="tagged_items",
+        many=True,
+        read_only=True
+    )
+
     class Meta:
         model = Property
         fields = "__all__"
 
     def create(self, validated_data):
+
         images_data = validated_data.pop("images", [])
+        tags_data = validated_data.pop("tags", [])
 
         property = Property.objects.create(**validated_data)
+
+        for tag in tags_data:
+            TaggedItem.objects.create(
+                property=property,
+                tag=tag
+            )
 
         for image_data in images_data:
             PropertyImage.objects.create(
@@ -43,14 +76,27 @@ class PropertySerializer(serializers.ModelSerializer):
         return property
 
     def update(self, instance, validated_data):
+
         images_data = validated_data.pop("images", None)
+        tags_data = validated_data.pop("tags", None)
 
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
 
         instance.save()
 
+        if tags_data is not None:
+
+            instance.tagged_items.all().delete()
+
+            for tag in tags_data:
+                TaggedItem.objects.create(
+                    property=instance,
+                    tag=tag
+                )
+
         if images_data is not None:
+
             instance.images.all().delete()
 
             for image_data in images_data:
@@ -69,6 +115,7 @@ class PropertySerializer(serializers.ModelSerializer):
 class AdminTokenObtainPairSerializer(TokenObtainPairSerializer):
 
     def validate(self, attrs):
+
         data = super().validate(attrs)
 
         if not self.user.is_staff:
@@ -119,6 +166,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         fields = ["id", "username", "email", "password"]
 
     def validate_email(self, value):
+
         if User.objects.filter(email__iexact=value).exists():
             raise serializers.ValidationError(
                 "An account with this email already exists."
@@ -127,6 +175,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         return value
 
     def create(self, validated_data):
+
         return User.objects.create_user(
             username=validated_data["username"],
             email=validated_data["email"],
@@ -148,10 +197,12 @@ class CustomerTokenObtainPairSerializer(TokenObtainPairSerializer):
     email = serializers.EmailField(write_only=True)
 
     def __init__(self, *args, **kwargs):
+
         super().__init__(*args, **kwargs)
         self.fields["username"].required = False
 
     def validate(self, attrs):
+
         email = attrs.get("email")
         password = attrs.get("password")
 
@@ -169,6 +220,9 @@ class CustomerTokenObtainPairSerializer(TokenObtainPairSerializer):
         return super().validate(attrs)
 
 
+# ==============================
+# User Serializer
+# ==============================
 
 class UserSerializer(serializers.ModelSerializer):
 
@@ -186,4 +240,5 @@ class UserSerializer(serializers.ModelSerializer):
         ]
 
     def get_role(self, obj):
+
         return "Admin" if obj.is_staff else "User"
