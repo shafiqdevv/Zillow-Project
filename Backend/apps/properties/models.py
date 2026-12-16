@@ -44,7 +44,6 @@ class Property(models.Model):
         null=True,
         blank=True
     )
-
     longitude = models.DecimalField(
         max_digits=9,
         decimal_places=6,

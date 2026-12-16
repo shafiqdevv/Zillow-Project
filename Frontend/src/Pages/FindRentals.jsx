@@ -129,7 +129,7 @@ function FindRentals() {
       <main className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[55fr_45fr]">
         {/* Map */}
         <div className={`${showMap ? "flex" : "hidden"} min-h-0 lg:flex`}>
-          <MapSection />
+          <MapSection properties={properties} />
         </div>
 
         {/* Listings */}

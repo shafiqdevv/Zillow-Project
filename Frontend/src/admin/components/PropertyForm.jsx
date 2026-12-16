@@ -1,6 +1,46 @@
 import { useState, useEffect } from "react";
+import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
+import MapSection from "../../Component/FindAll/MapSection";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 
 import { getTags } from "../../services/tagService";
+
+const afghanistanBounds = [
+  [29.3, 60.5],
+  [38.5, 74.9],
+];
+
+const defaultCenter = [34.5553, 69.2075];
+
+// Custom red location marker
+const redMarkerIcon = L.divIcon({
+  className: "custom-red-marker",
+  html: `
+    <div style="
+      width: 22px;
+      height: 22px;
+      background: #dc2626;
+      border: 3px solid white;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    "></div>
+  `,
+  iconSize: [22, 22],
+  iconAnchor: [11, 22],
+});
+
+// Detect map clicks
+function LocationSelector({ onLocationSelect }) {
+  useMapEvents({
+    click(e) {
+      onLocationSelect(e.latlng.lat, e.latlng.lng);
+    },
+  });
+
+  return null;
+}
 
 function PropertyForm({
   onSubmit,
@@ -19,22 +59,25 @@ function PropertyForm({
     has_swimming_pool: initialData.has_swimming_pool ?? false,
     property_type: initialData.property_type ?? "house",
     status: initialData.status ?? "for_sale",
+    latitude: initialData.latitude ?? null,
+    longitude: initialData.longitude ?? null,
   });
 
   const [images, setImages] = useState(
     initialData.images?.length
       ? initialData.images.map((item) => item.image)
-      : [""]
+      : [""],
   );
 
   // Tags
   const [availableTags, setAvailableTags] = useState([]);
+
   const [selectedTags, setSelectedTags] = useState(
     initialData.tag_details?.map((tag) => tag.id) ??
-    initialData.tags?.map((tag) =>
-      typeof tag === "object" ? tag.id : tag
-    ) ??
-    []
+      initialData.tags?.map((tag) =>
+        typeof tag === "object" ? tag.id : tag,
+      ) ??
+      [],
   );
 
   const [tagsLoading, setTagsLoading] = useState(true);
@@ -49,9 +92,7 @@ function PropertyForm({
 
         const data = await getTags();
 
-        setAvailableTags(
-          Array.isArray(data) ? data : data.results ?? []
-        );
+        setAvailableTags(Array.isArray(data) ? data : (data.results ?? []));
       } catch (error) {
         console.error("Error fetching tags:", error);
         setTagsError("Failed to load tags.");
@@ -73,21 +114,28 @@ function PropertyForm({
     }));
   }
 
+  // Map Location Changes
+  function handleLocationSelect(latitude, longitude) {
+    setFormData((previousData) => ({
+      ...previousData,
+      latitude: Number(latitude.toFixed(6)),
+      longitude: Number(longitude.toFixed(6)),
+    }));
+  }
+
   // Tag Selection
   function handleTagChange(tagId) {
     setSelectedTags((previousTags) =>
       previousTags.includes(tagId)
         ? previousTags.filter((id) => id !== tagId)
-        : [...previousTags, tagId]
+        : [...previousTags, tagId],
     );
   }
 
   // Image Changes
   function handleImageChange(index, value) {
     setImages((previousImages) =>
-      previousImages.map((image, i) =>
-        i === index ? value : image
-      )
+      previousImages.map((image, i) => (i === index ? value : image)),
     );
   }
 
@@ -96,9 +144,7 @@ function PropertyForm({
   }
 
   function removeImageField(index) {
-    setImages((previousImages) =>
-      previousImages.filter((_, i) => i !== index)
-    );
+    setImages((previousImages) => previousImages.filter((_, i) => i !== index));
   }
 
   // Submit Form
@@ -114,6 +160,11 @@ function PropertyForm({
       area: Number(formData.area),
       garage_spaces: Number(formData.garage_spaces),
 
+      latitude: formData.latitude === null ? null : Number(formData.latitude),
+
+      longitude:
+        formData.longitude === null ? null : Number(formData.longitude),
+
       tags: selectedTags,
 
       images: images
@@ -127,6 +178,12 @@ function PropertyForm({
   const inputClass =
     "w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
 
+  const hasLocation = formData.latitude !== null && formData.longitude !== null;
+
+  const mapCenter = hasLocation
+    ? [Number(formData.latitude), Number(formData.longitude)]
+    : defaultCenter;
+
   return (
     <form
       onSubmit={handleSubmit}
@@ -134,9 +191,7 @@ function PropertyForm({
     >
       {/* Address */}
       <div>
-        <label className="mb-2 block text-sm font-medium">
-          Address
-        </label>
+        <label className="mb-2 block text-sm font-medium">Address</label>
 
         <input
           name="address"
@@ -150,9 +205,7 @@ function PropertyForm({
 
       {/* ZIP Code */}
       <div>
-        <label className="mb-2 block text-sm font-medium">
-          ZIP Code
-        </label>
+        <label className="mb-2 block text-sm font-medium">ZIP Code</label>
 
         <input
           name="zip_code"
@@ -164,13 +217,56 @@ function PropertyForm({
         />
       </div>
 
+      {/* Property Location */}
+      <div className="space-y-3">
+        <div>
+          <label className="block text-sm font-semibold text-gray-800">
+            Property Location
+          </label>
+
+          <p className="mt-1 text-sm text-gray-500">
+            Click on the map to select the property's exact location.
+          </p>
+        </div>
+
+        <div className="h-[400px] w-full rounded-xl overflow-hidden">
+          <MapSection
+            mode="select"
+            latitude={formData.latitude}
+            longitude={formData.longitude}
+            onLocationSelect={({ latitude, longitude }) => {
+              setFormData((prev) => ({
+                ...prev,
+                latitude,
+                longitude,
+              }));
+            }}
+          />
+        </div>
+
+        {hasLocation ? (
+          <div className="grid grid-cols-1 gap-3 rounded-lg bg-green-50 p-4 md:grid-cols-2">
+            <div>
+              <p className="text-xs text-gray-500">Latitude</p>
+              <p className="font-medium text-gray-800">{formData.latitude}</p>
+            </div>
+
+            <div>
+              <p className="text-xs text-gray-500">Longitude</p>
+              <p className="font-medium text-gray-800">{formData.longitude}</p>
+            </div>
+          </div>
+        ) : (
+          <p className="rounded-lg bg-yellow-50 p-3 text-sm text-yellow-700">
+            No location selected. Click on the map to choose a location.
+          </p>
+        )}
+      </div>
+
       {/* Property Details */}
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-
         <div>
-          <label className="mb-2 block text-sm font-medium">
-            Price
-          </label>
+          <label className="mb-2 block text-sm font-medium">Price</label>
 
           <input
             type="number"
@@ -185,9 +281,7 @@ function PropertyForm({
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">
-            Discount (%)
-          </label>
+          <label className="mb-2 block text-sm font-medium">Discount (%)</label>
 
           <input
             type="number"
@@ -219,9 +313,7 @@ function PropertyForm({
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">
-            Status
-          </label>
+          <label className="mb-2 block text-sm font-medium">Status</label>
 
           <select
             name="status"
@@ -237,9 +329,7 @@ function PropertyForm({
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">
-            Bedrooms
-          </label>
+          <label className="mb-2 block text-sm font-medium">Bedrooms</label>
 
           <input
             type="number"
@@ -252,9 +342,7 @@ function PropertyForm({
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">
-            Bathrooms
-          </label>
+          <label className="mb-2 block text-sm font-medium">Bathrooms</label>
 
           <input
             type="number"
@@ -268,9 +356,7 @@ function PropertyForm({
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">
-            Area (sq ft)
-          </label>
+          <label className="mb-2 block text-sm font-medium">Area (sq ft)</label>
 
           <input
             type="number"
@@ -297,12 +383,10 @@ function PropertyForm({
             min="0"
           />
         </div>
-
       </div>
 
       {/* Features */}
       <div className="space-y-3">
-
         <label className="flex items-center gap-2 text-sm font-medium">
           <input
             type="checkbox"
@@ -312,12 +396,10 @@ function PropertyForm({
           />
           Has Swimming Pool
         </label>
-
       </div>
 
       {/* Property Tags */}
       <div className="space-y-3">
-
         <div>
           <label className="block text-sm font-semibold text-gray-800">
             Property Tags
@@ -329,20 +411,15 @@ function PropertyForm({
         </div>
 
         {tagsLoading ? (
-          <p className="text-sm text-gray-500">
-            Loading tags...
-          </p>
+          <p className="text-sm text-gray-500">Loading tags...</p>
         ) : tagsError ? (
-          <p className="text-sm text-red-600">
-            {tagsError}
-          </p>
+          <p className="text-sm text-red-600">{tagsError}</p>
         ) : availableTags.length === 0 ? (
           <p className="rounded-lg bg-gray-50 p-4 text-sm text-gray-500">
             No tags available. Please create tags first.
           </p>
         ) : (
           <div className="flex flex-wrap gap-3 rounded-lg border border-gray-200 p-4">
-
             {availableTags.map((tag) => (
               <label
                 key={tag.id}
@@ -362,23 +439,18 @@ function PropertyForm({
                 {tag.name}
               </label>
             ))}
-
           </div>
         )}
 
         <p className="text-xs text-gray-500">
           {selectedTags.length} tag(s) selected
         </p>
-
       </div>
 
       {/* Property Images */}
       <div className="space-y-3">
-
         <div>
-          <label className="block text-sm font-medium">
-            Property Images
-          </label>
+          <label className="block text-sm font-medium">Property Images</label>
 
           <p className="mt-1 text-sm text-gray-500">
             Add one or more image URLs.
@@ -387,13 +459,10 @@ function PropertyForm({
 
         {images.map((image, index) => (
           <div key={index} className="flex items-center gap-2">
-
             <input
               type="url"
               value={image}
-              onChange={(e) =>
-                handleImageChange(index, e.target.value)
-              }
+              onChange={(e) => handleImageChange(index, e.target.value)}
               className={inputClass}
               placeholder="https://example.com/property-image.jpg"
             />
@@ -407,7 +476,6 @@ function PropertyForm({
                 Remove
               </button>
             )}
-
           </div>
         ))}
 
@@ -418,12 +486,10 @@ function PropertyForm({
         >
           + Add Another Image
         </button>
-
       </div>
 
       {/* Actions */}
       <div className="flex justify-end gap-3">
-
         <button
           type="button"
           onClick={() => window.history.back()}
@@ -439,9 +505,7 @@ function PropertyForm({
         >
           {submitText}
         </button>
-
       </div>
-
     </form>
   );
 }
