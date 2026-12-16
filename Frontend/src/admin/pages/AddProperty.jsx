@@ -18,7 +18,16 @@ function AddProperty() {
 
       await createProperty(formData);
 
-      navigate("/admin/properties");
+      navigate("/admin/properties", {
+        state: {
+          notification: {
+            type: "success",
+            title: "Property created!",
+            message: "Your property was successfully added.",
+          },
+        },
+      });
+
     } catch (error) {
       console.error("Error creating property:", error);
 

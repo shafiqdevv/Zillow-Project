@@ -1,12 +1,13 @@
 
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Plus } from "lucide-react";
 
 import PropertyFilters from "../components/PropertyFilters";
 import PropertyMobileList from "../components/PropertyMobileList";
 import PropertyTable from "../components/PropertyTable";
 import DeletePropertyModal from "../components/DeletePropertyModal";
+import Notification from "../components/Notification";
 
 import {
   getProperties,
@@ -14,6 +15,9 @@ import {
 } from "../../services/propertyService";
 
 function Properties() {
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const [properties, setProperties] = useState([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
@@ -24,6 +28,21 @@ function Properties() {
   const [selectedProperty, setSelectedProperty] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
+  const [notification, setNotification] = useState(
+    location.state?.notification || null
+  );
+
+  // Clear navigation state after receiving notification
+  useEffect(() => {
+    if (location.state?.notification) {
+      navigate(location.pathname, {
+        replace: true,
+        state: {},
+      });
+    }
+  }, [location, navigate]);
+
+  // Fetch Properties
   useEffect(function () {
     fetchProperties();
   }, []);
@@ -86,9 +105,21 @@ function Properties() {
 
       setSelectedProperty(null);
 
+      setNotification({
+        type: "success",
+        title: "Property deleted!",
+        message: "The property was successfully deleted.",
+      });
+
     } catch (error) {
       console.error("Error deleting property:", error);
-      alert("Failed to delete property.");
+
+      setNotification({
+        type: "error",
+        title: "Deletion failed!",
+        message: "Failed to delete the property. Please try again.",
+      });
+
     } finally {
       setDeleting(false);
     }
@@ -194,6 +225,14 @@ function Properties() {
         onConfirm={confirmDelete}
         deleting={deleting}
       />
+
+      {/* Notification */}
+      {notification && (
+        <Notification
+          {...notification}
+          onClose={() => setNotification(null)}
+        />
+      )}
 
     </div>
   );

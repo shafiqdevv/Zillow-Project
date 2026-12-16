@@ -18,7 +18,7 @@ function EditProperty() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  // Fetch existing property from Django
+  // Fetch existing property
   useEffect(function () {
     async function fetchProperty() {
       try {
@@ -27,9 +27,11 @@ function EditProperty() {
 
         const data = await getProperty(id);
         setProperty(data);
+
       } catch (error) {
         console.error("Error fetching property:", error);
         setError("Failed to load property.");
+
       } finally {
         setLoading(false);
       }
@@ -38,7 +40,7 @@ function EditProperty() {
     fetchProperty();
   }, [id]);
 
-  // Update property in Django
+  // Update property
   async function handleSubmit(formData) {
     try {
       setSaving(true);
@@ -46,7 +48,16 @@ function EditProperty() {
 
       await updateProperty(id, formData);
 
-      navigate("/admin/properties");
+      navigate("/admin/properties", {
+        state: {
+          notification: {
+            type: "success",
+            title: "Property updated!",
+            message: "Your property was successfully updated.",
+          },
+        },
+      });
+
     } catch (error) {
       console.error("Error updating property:", error);
 
@@ -55,6 +66,7 @@ function EditProperty() {
           ? JSON.stringify(error.response.data)
           : "Failed to update property. Please try again."
       );
+
     } finally {
       setSaving(false);
     }
@@ -74,6 +86,7 @@ function EditProperty() {
 
   return (
     <div>
+      {/* Page Heading */}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-800">
           Edit Property
@@ -84,12 +97,14 @@ function EditProperty() {
         </p>
       </div>
 
+      {/* Error Message */}
       {error && (
         <div className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">
           {error}
         </div>
       )}
 
+      {/* Property Form */}
       <PropertyForm
         initialData={property}
         onSubmit={handleSubmit}
