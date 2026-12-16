@@ -23,10 +23,13 @@ class PropertyImageSerializer(serializers.ModelSerializer):
 # ==============================
 
 class PropertyTagSerializer(serializers.ModelSerializer):
+    id = serializers.IntegerField(source="tag.id")
+    name = serializers.CharField(source="tag.name")
 
     class Meta:
-        model = Tag
+        model = TaggedItem
         fields = ["id", "name"]
+
 
 
 # ==============================

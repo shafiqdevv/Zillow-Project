@@ -1,5 +1,6 @@
+import { useState, useEffect } from "react";
 
-import { useState } from "react";
+import { getTags } from "../../services/tagService";
 
 function PropertyForm({
   onSubmit,
@@ -15,7 +16,6 @@ function PropertyForm({
     bathrooms: initialData.bathrooms ?? 0,
     area: initialData.area ?? "",
     garage_spaces: initialData.garage_spaces ?? 0,
-    has_garage: initialData.has_garage ?? false,
     has_swimming_pool: initialData.has_swimming_pool ?? false,
     property_type: initialData.property_type ?? "house",
     status: initialData.status ?? "for_sale",
@@ -23,45 +23,85 @@ function PropertyForm({
 
   const [images, setImages] = useState(
     initialData.images?.length
-      ? initialData.images.map(function (item) {
-          return item.image;
-        })
+      ? initialData.images.map((item) => item.image)
       : [""]
   );
 
+  // Tags
+  const [availableTags, setAvailableTags] = useState([]);
+  const [selectedTags, setSelectedTags] = useState(
+    initialData.tag_details?.map((tag) => tag.id) ??
+    initialData.tags?.map((tag) =>
+      typeof tag === "object" ? tag.id : tag
+    ) ??
+    []
+  );
+
+  const [tagsLoading, setTagsLoading] = useState(true);
+  const [tagsError, setTagsError] = useState("");
+
+  // Fetch Tags
+  useEffect(() => {
+    async function fetchTags() {
+      try {
+        setTagsLoading(true);
+        setTagsError("");
+
+        const data = await getTags();
+
+        setAvailableTags(
+          Array.isArray(data) ? data : data.results ?? []
+        );
+      } catch (error) {
+        console.error("Error fetching tags:", error);
+        setTagsError("Failed to load tags.");
+      } finally {
+        setTagsLoading(false);
+      }
+    }
+
+    fetchTags();
+  }, []);
+
+  // Form Changes
   function handleChange(e) {
     const { name, value, type, checked } = e.target;
 
-    setFormData(function (previousData) {
-      return {
-        ...previousData,
-        [name]: type === "checkbox" ? checked : value,
-      };
-    });
+    setFormData((previousData) => ({
+      ...previousData,
+      [name]: type === "checkbox" ? checked : value,
+    }));
   }
 
+  // Tag Selection
+  function handleTagChange(tagId) {
+    setSelectedTags((previousTags) =>
+      previousTags.includes(tagId)
+        ? previousTags.filter((id) => id !== tagId)
+        : [...previousTags, tagId]
+    );
+  }
+
+  // Image Changes
   function handleImageChange(index, value) {
-    setImages(function (previousImages) {
-      return previousImages.map(function (image, i) {
-        return i === index ? value : image;
-      });
-    });
+    setImages((previousImages) =>
+      previousImages.map((image, i) =>
+        i === index ? value : image
+      )
+    );
   }
 
   function addImageField() {
-    setImages(function (previousImages) {
-      return [...previousImages, ""];
-    });
+    setImages((previousImages) => [...previousImages, ""]);
   }
 
   function removeImageField(index) {
-    setImages(function (previousImages) {
-      return previousImages.filter(function (_, i) {
-        return i !== index;
-      });
-    });
+    setImages((previousImages) =>
+      previousImages.filter((_, i) => i !== index)
+    );
   }
 
+  // Submit Form
   function handleSubmit(e) {
     e.preventDefault();
 
@@ -73,13 +113,14 @@ function PropertyForm({
       bathrooms: Number(formData.bathrooms),
       area: Number(formData.area),
       garage_spaces: Number(formData.garage_spaces),
+
+      tags: selectedTags,
+
       images: images
-        .filter(function (image) {
-          return image.trim() !== "";
-        })
-        .map(function (image) {
-          return { image: image.trim() };
-        }),
+        .filter((image) => image.trim() !== "")
+        .map((image) => ({
+          image: image.trim(),
+        })),
     });
   }
 
@@ -91,8 +132,12 @@ function PropertyForm({
       onSubmit={handleSubmit}
       className="max-w-4xl space-y-5 rounded-xl bg-white p-6 shadow-sm"
     >
+      {/* Address */}
       <div>
-        <label className="mb-2 block text-sm font-medium">Address</label>
+        <label className="mb-2 block text-sm font-medium">
+          Address
+        </label>
+
         <input
           name="address"
           value={formData.address}
@@ -103,8 +148,12 @@ function PropertyForm({
         />
       </div>
 
+      {/* ZIP Code */}
       <div>
-        <label className="mb-2 block text-sm font-medium">ZIP Code</label>
+        <label className="mb-2 block text-sm font-medium">
+          ZIP Code
+        </label>
+
         <input
           name="zip_code"
           value={formData.zip_code}
@@ -115,9 +164,14 @@ function PropertyForm({
         />
       </div>
 
+      {/* Property Details */}
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+
         <div>
-          <label className="mb-2 block text-sm font-medium">Price</label>
+          <label className="mb-2 block text-sm font-medium">
+            Price
+          </label>
+
           <input
             type="number"
             name="price"
@@ -134,6 +188,7 @@ function PropertyForm({
           <label className="mb-2 block text-sm font-medium">
             Discount (%)
           </label>
+
           <input
             type="number"
             name="discount"
@@ -148,6 +203,7 @@ function PropertyForm({
           <label className="mb-2 block text-sm font-medium">
             Property Type
           </label>
+
           <select
             name="property_type"
             value={formData.property_type}
@@ -163,7 +219,10 @@ function PropertyForm({
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">Status</label>
+          <label className="mb-2 block text-sm font-medium">
+            Status
+          </label>
+
           <select
             name="status"
             value={formData.status}
@@ -178,7 +237,10 @@ function PropertyForm({
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">Bedrooms</label>
+          <label className="mb-2 block text-sm font-medium">
+            Bedrooms
+          </label>
+
           <input
             type="number"
             name="bedrooms"
@@ -190,7 +252,10 @@ function PropertyForm({
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium">Bathrooms</label>
+          <label className="mb-2 block text-sm font-medium">
+            Bathrooms
+          </label>
+
           <input
             type="number"
             name="bathrooms"
@@ -206,6 +271,7 @@ function PropertyForm({
           <label className="mb-2 block text-sm font-medium">
             Area (sq ft)
           </label>
+
           <input
             type="number"
             name="area"
@@ -221,6 +287,7 @@ function PropertyForm({
           <label className="mb-2 block text-sm font-medium">
             Garage Spaces
           </label>
+
           <input
             type="number"
             name="garage_spaces"
@@ -230,18 +297,11 @@ function PropertyForm({
             min="0"
           />
         </div>
+
       </div>
 
+      {/* Features */}
       <div className="space-y-3">
-        <label className="flex items-center gap-2 text-sm font-medium">
-          <input
-            type="checkbox"
-            name="has_garage"
-            checked={formData.has_garage}
-            onChange={handleChange}
-          />
-          Has Garage
-        </label>
 
         <label className="flex items-center gap-2 text-sm font-medium">
           <input
@@ -252,46 +312,104 @@ function PropertyForm({
           />
           Has Swimming Pool
         </label>
+
+      </div>
+
+      {/* Property Tags */}
+      <div className="space-y-3">
+
+        <div>
+          <label className="block text-sm font-semibold text-gray-800">
+            Property Tags
+          </label>
+
+          <p className="mt-1 text-sm text-gray-500">
+            Select one or more tags for this property.
+          </p>
+        </div>
+
+        {tagsLoading ? (
+          <p className="text-sm text-gray-500">
+            Loading tags...
+          </p>
+        ) : tagsError ? (
+          <p className="text-sm text-red-600">
+            {tagsError}
+          </p>
+        ) : availableTags.length === 0 ? (
+          <p className="rounded-lg bg-gray-50 p-4 text-sm text-gray-500">
+            No tags available. Please create tags first.
+          </p>
+        ) : (
+          <div className="flex flex-wrap gap-3 rounded-lg border border-gray-200 p-4">
+
+            {availableTags.map((tag) => (
+              <label
+                key={tag.id}
+                className={`flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-2 text-sm transition ${
+                  selectedTags.includes(tag.id)
+                    ? "border-blue-500 bg-blue-50 text-blue-700"
+                    : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={selectedTags.includes(tag.id)}
+                  onChange={() => handleTagChange(tag.id)}
+                  className="accent-blue-600"
+                />
+
+                {tag.name}
+              </label>
+            ))}
+
+          </div>
+        )}
+
+        <p className="text-xs text-gray-500">
+          {selectedTags.length} tag(s) selected
+        </p>
+
       </div>
 
       {/* Property Images */}
       <div className="space-y-3">
+
         <div>
           <label className="block text-sm font-medium">
             Property Images
           </label>
+
           <p className="mt-1 text-sm text-gray-500">
             Add one or more image URLs.
           </p>
         </div>
 
-        {images.map(function (image, index) {
-          return (
-            <div key={index} className="flex items-center gap-2">
-              <input
-                type="url"
-                value={image}
-                onChange={function (e) {
-                  handleImageChange(index, e.target.value);
-                }}
-                className={inputClass}
-                placeholder="https://example.com/property-image.jpg"
-              />
+        {images.map((image, index) => (
+          <div key={index} className="flex items-center gap-2">
 
-              {images.length > 1 && (
-                <button
-                  type="button"
-                  onClick={function () {
-                    removeImageField(index);
-                  }}
-                  className="rounded-lg bg-red-50 px-3 py-2.5 text-red-600 hover:bg-red-100"
-                >
-                  Remove
-                </button>
-              )}
-            </div>
-          );
-        })}
+            <input
+              type="url"
+              value={image}
+              onChange={(e) =>
+                handleImageChange(index, e.target.value)
+              }
+              className={inputClass}
+              placeholder="https://example.com/property-image.jpg"
+            />
+
+            {images.length > 1 && (
+              <button
+                type="button"
+                onClick={() => removeImageField(index)}
+                className="rounded-lg bg-red-50 px-3 py-2.5 text-red-600 hover:bg-red-100"
+              >
+                Remove
+              </button>
+            )}
+
+          </div>
+        ))}
 
         <button
           type="button"
@@ -300,14 +418,15 @@ function PropertyForm({
         >
           + Add Another Image
         </button>
+
       </div>
 
+      {/* Actions */}
       <div className="flex justify-end gap-3">
+
         <button
           type="button"
-          onClick={function () {
-            window.history.back();
-          }}
+          onClick={() => window.history.back()}
           className="rounded-lg border border-gray-300 px-5 py-2.5 text-gray-700 hover:bg-gray-50"
         >
           Cancel
@@ -315,11 +434,14 @@ function PropertyForm({
 
         <button
           type="submit"
-          className="rounded-lg bg-blue-600 px-5 py-2.5 font-medium text-white hover:bg-blue-700"
+          disabled={tagsLoading}
+          className="rounded-lg bg-blue-600 px-5 py-2.5 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {submitText}
         </button>
+
       </div>
+
     </form>
   );
 }
