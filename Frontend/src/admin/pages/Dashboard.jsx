@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 
 import {
@@ -32,9 +31,7 @@ function Dashboard() {
 
         const data = await getProperties();
 
-        setProperties(
-          Array.isArray(data) ? data : data.results || []
-        );
+        setProperties(Array.isArray(data) ? data : data.results || []);
       } catch (error) {
         console.error("Error fetching properties:", error);
         setError("Failed to load properties.");
@@ -50,9 +47,7 @@ function Dashboard() {
 
         const data = await getUsers();
 
-        setUsers(
-          Array.isArray(data) ? data : data.results || []
-        );
+        setUsers(Array.isArray(data) ? data : data.results || []);
       } catch (error) {
         console.error("Error fetching users:", error);
         setUsersError("Failed to load users.");
@@ -127,7 +122,6 @@ function Dashboard() {
 
   return (
     <div className="space-y-8">
-
       {/* Page Heading */}
       <div className="flex items-center justify-between">
         <div>
@@ -161,9 +155,7 @@ function Dashboard() {
             >
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-500">
-                    {stat.title}
-                  </p>
+                  <p className="text-sm text-gray-500">{stat.title}</p>
 
                   <h2 className="mt-2 text-2xl font-bold text-gray-800">
                     {stat.value}
@@ -180,9 +172,7 @@ function Dashboard() {
       </div>
 
       {usersError && (
-        <p className="rounded-lg bg-red-50 p-4 text-red-600">
-          {usersError}
-        </p>
+        <p className="rounded-lg bg-red-50 p-4 text-red-600">{usersError}</p>
       )}
 
       {/* Recent Properties */}
@@ -201,17 +191,11 @@ function Dashboard() {
         </div>
 
         {loading ? (
-          <p className="p-5 text-center text-gray-500">
-            Loading properties...
-          </p>
+          <p className="p-5 text-center text-gray-500">Loading properties...</p>
         ) : error ? (
-          <p className="p-5 text-center text-red-600">
-            {error}
-          </p>
+          <p className="p-5 text-center text-red-600">{error}</p>
         ) : recentProperties.length === 0 ? (
-          <p className="p-5 text-center text-gray-500">
-            No properties found.
-          </p>
+          <p className="p-5 text-center text-gray-500">No properties found.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left">
@@ -228,9 +212,11 @@ function Dashboard() {
                 {recentProperties.map(function (property) {
                   return (
                     <tr key={property.id} className="border-t">
-                      <td className="px-5 py-4 font-medium text-gray-800">
-                        {property.title}
-                      </td>
+                      <img
+                        src={property.images?.[0]?.image}
+                        className="w-18 h-16 rounded- object-cover pl-3 my-1"
+                        alt="Property"
+                      />
 
                       <td className="px-5 py-4 text-gray-500">
                         <span className="flex items-center gap-1">
@@ -271,7 +257,6 @@ function Dashboard() {
           Inquiries will appear here when we connect the Inquiries API.
         </p>
       </section>
-
     </div>
   );
 }
