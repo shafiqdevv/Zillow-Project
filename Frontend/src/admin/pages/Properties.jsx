@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 import PropertyFilters from "../components/PropertyFilters";
 import PropertyMobileList from "../components/PropertyMobileList";
 import PropertyTable from "../components/PropertyTable";
+import DeletePropertyModal from "../components/DeletePropertyModal";
 
 import {
   getProperties,
@@ -20,6 +21,9 @@ function Properties() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [selectedProperty, setSelectedProperty] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
   useEffect(function () {
     fetchProperties();
   }, []);
@@ -31,7 +35,9 @@ function Properties() {
 
       const data = await getProperties();
 
-      const propertyList = Array.isArray(data) ? data : data.results || [];
+      const propertyList = Array.isArray(data)
+        ? data
+        : data.results || [];
 
       const formattedProperties = propertyList.map(function (property) {
         const statusMap = {
@@ -49,6 +55,7 @@ function Properties() {
       });
 
       setProperties(formattedProperties);
+
     } catch (error) {
       console.error("Error fetching properties:", error);
       setError("Failed to load properties.");
@@ -57,35 +64,43 @@ function Properties() {
     }
   }
 
-  async function handleDelete(id) {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this property?"
-    );
+  // Open Delete Modal
+  function handleDelete(property) {
+    setSelectedProperty(property);
+  }
 
-    if (!confirmed) return;
+  // Confirm Property Deletion
+  async function confirmDelete() {
+    if (!selectedProperty || deleting) return;
 
     try {
-      await deleteProperty(id);
+      setDeleting(true);
+
+      await deleteProperty(selectedProperty.id);
 
       setProperties(function (previousProperties) {
         return previousProperties.filter(function (property) {
-          return property.id !== id;
+          return property.id !== selectedProperty.id;
         });
       });
+
+      setSelectedProperty(null);
+
     } catch (error) {
       console.error("Error deleting property:", error);
       alert("Failed to delete property.");
+    } finally {
+      setDeleting(false);
     }
   }
 
-  // Search by title, location, or property ID
+  // Search and Filter Properties
   const filteredProperties = properties.filter(function (property) {
     const searchTerm = search.toLowerCase().trim();
 
     const title = (property.title || "").toLowerCase();
     const location = (property.location || "").toLowerCase();
 
-    // Format ID with at least 5 digits
     const propertyId = String(property.id).padStart(5, "0");
 
     const matchesSearch =
@@ -101,6 +116,7 @@ function Properties() {
 
   return (
     <div className="space-y-6">
+
       {/* Page Heading */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -132,6 +148,7 @@ function Properties() {
 
       {/* Properties Table */}
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+
         <div className="p-4 sm:p-5 border-b flex justify-between items-center">
           <h2 className="font-semibold text-gray-800">
             All Listings
@@ -167,7 +184,17 @@ function Properties() {
             />
           </>
         )}
+
       </div>
+
+      {/* Delete Confirmation Modal */}
+      <DeletePropertyModal
+        property={selectedProperty}
+        onCancel={() => setSelectedProperty(null)}
+        onConfirm={confirmDelete}
+        deleting={deleting}
+      />
+
     </div>
   );
 }

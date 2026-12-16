@@ -8,7 +8,7 @@ function PropertyTable({ properties, onDelete }) {
       <table className="w-full text-left">
         <thead className="bg-gray-50 text-gray-500 text-sm">
           <tr>
-            <th className="px-5 py-4 ">Property</th>
+            <th className="px-5 py-4">Property</th>
             <th className="px-5 py-4 text-center">ID</th>
             <th className="px-5 py-4 lg:hidden xl:block">Details</th>
             <th className="px-5 py-4">Price</th>
@@ -27,6 +27,7 @@ function PropertyTable({ properties, onDelete }) {
                     className="w-16 h-14 rounded-lg object-cover"
                     alt="Property"
                   />
+
                   <div>
                     <p className="text-sm text-gray-500 flex items-center gap-1 mt-1">
                       <MapPin size={13} />
@@ -43,16 +44,19 @@ function PropertyTable({ properties, onDelete }) {
                 </span>
               </td>
 
+              {/* Property Details */}
               <td className="px-1 lg:px-5 py-4 lg:hidden xl:block">
                 <div className="flex items-center gap-3 text-sm text-gray-500">
                   <span className="flex items-center gap-1">
                     <BedDouble size={15} />
                     {property.bedrooms}
                   </span>
+
                   <span className="flex items-center gap-1">
                     <Bath size={15} />
                     {property.bathrooms}
                   </span>
+
                   <span className="flex items-center gap-1">
                     <Square size={15} />
                     {property.area} m²
@@ -60,14 +64,19 @@ function PropertyTable({ properties, onDelete }) {
                 </div>
               </td>
 
+              {/* Price */}
               <td className="px-1 lg:px-5 py-4 font-semibold text-gray-800">
                 ${Number(property.price).toLocaleString()}
+
                 {property.status === "For Rent" && (
-                  <span className="text-xs text-gray-400"> /month</span>
+                  <span className="text-xs text-gray-400">
+                    {" "}/month
+                  </span>
                 )}
               </td>
 
-              <td className="px1 lg:px5 py4">
+              {/* Status */}
+              <td className="px-1 lg:px-5 py-4">
                 <span
                   className={`text-xs font-medium px-3 py-1.5 rounded-full ${
                     property.status === "For Sale"
@@ -79,22 +88,15 @@ function PropertyTable({ properties, onDelete }) {
                 </span>
               </td>
 
+              {/* Actions */}
               <td className="px-1 lg:px-5 py-4">
                 <PropertyActions
-                  propertyId={property.id}
+                  property={property}
                   onDelete={onDelete}
                 />
               </td>
             </tr>
           ))}
-
-          {properties.length === 0 && (
-            <tr>
-              <td colSpan="6" className="text-center py-10 text-gray-500">
-                No properties found.
-              </td>
-            </tr>
-          )}
         </tbody>
       </table>
     </div>

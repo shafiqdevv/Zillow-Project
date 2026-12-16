@@ -1,13 +1,15 @@
+
 import { Link } from "react-router-dom";
 import { Pencil, Trash2 } from "lucide-react";
 
-function PropertyActions({ propertyId, onDelete, variant = "table" }) {
+function PropertyActions({ property, onDelete, variant = "table" }) {
   const isMobile = variant === "mobile";
 
   return (
     <div className="flex items-center gap-2">
+      {/* Edit */}
       <Link
-        to={`/admin/edit-property/${propertyId}`}
+        to={`/admin/edit-property/${property.id}`}
         className={
           isMobile
             ? "p-2 rounded-lg text-blue-600 bg-blue-50 hover:bg-blue-100"
@@ -17,8 +19,10 @@ function PropertyActions({ propertyId, onDelete, variant = "table" }) {
       >
         <Pencil size={17} />
       </Link>
+
+      {/* Delete */}
       <button
-        onClick={() => onDelete(propertyId)}
+        onClick={() => onDelete(property)}
         className={
           isMobile
             ? "p-2 rounded-lg text-red-600 bg-red-50 hover:bg-red-100"
