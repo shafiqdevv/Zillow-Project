@@ -51,7 +51,7 @@ function Notification({
   return (
     <div
       role="alert"
-      className={`fixed top-5 right-5 z-[100] w-[calc(100%-40px)] max-w-sm flex items-start gap-3 p-4 rounded-xl border shadow-lg ${style.background} ${style.border}`}
+      className={`fixed bottom-5 right-5 z-[100] w-[calc(100%-40px)] max-w-sm flex items-start gap-3 p-4 rounded-xl border shadow-lg ${style.background} ${style.border}`}
     >
       <Icon
         size={23}
