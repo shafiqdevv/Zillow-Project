@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import PropertyForm from "../components/PropertyForm";
+import Notification from "../components/Notification";
 
 import {
   getProperty,
@@ -16,21 +17,25 @@ function EditProperty() {
   const [property, setProperty] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
+  const [notification, setNotification] = useState(null);
 
   // Fetch existing property
   useEffect(function () {
     async function fetchProperty() {
       try {
         setLoading(true);
-        setError("");
 
         const data = await getProperty(id);
         setProperty(data);
 
       } catch (error) {
         console.error("Error fetching property:", error);
-        setError("Failed to load property.");
+
+        setNotification({
+          type: "error",
+          title: "Loading failed!",
+          message: "Failed to load property.",
+        });
 
       } finally {
         setLoading(false);
@@ -44,7 +49,7 @@ function EditProperty() {
   async function handleSubmit(formData) {
     try {
       setSaving(true);
-      setError("");
+      setNotification(null);
 
       await updateProperty(id, formData);
 
@@ -61,11 +66,13 @@ function EditProperty() {
     } catch (error) {
       console.error("Error updating property:", error);
 
-      setError(
-        error.response?.data
+      setNotification({
+        type: "error",
+        title: "Update failed!",
+        message: error.response?.data
           ? JSON.stringify(error.response.data)
-          : "Failed to update property. Please try again."
-      );
+          : "Failed to update property. Please try again.",
+      });
 
     } finally {
       setSaving(false);
@@ -76,17 +83,25 @@ function EditProperty() {
     return <p className="text-gray-500">Loading property...</p>;
   }
 
-  if (error && !property) {
-    return <p className="text-red-600">{error}</p>;
-  }
-
   if (!property) {
-    return <p className="text-gray-500">Property not found.</p>;
+    return (
+      <div>
+        <p className="text-gray-500">Property not found.</p>
+
+        {notification && (
+          <Notification
+            type={notification.type}
+            title={notification.title}
+            message={notification.message}
+            onClose={() => setNotification(null)}
+          />
+        )}
+      </div>
+    );
   }
 
   return (
     <div>
-      {/* Page Heading */}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-800">
           Edit Property
@@ -97,19 +112,20 @@ function EditProperty() {
         </p>
       </div>
 
-      {/* Error Message */}
-      {error && (
-        <div className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">
-          {error}
-        </div>
-      )}
-
-      {/* Property Form */}
       <PropertyForm
         initialData={property}
         onSubmit={handleSubmit}
         submitText={saving ? "Updating..." : "Update Property"}
       />
+
+      {notification && (
+        <Notification
+          type={notification.type}
+          title={notification.title}
+          message={notification.message}
+          onClose={() => setNotification(null)}
+        />
+      )}
     </div>
   );
 }
