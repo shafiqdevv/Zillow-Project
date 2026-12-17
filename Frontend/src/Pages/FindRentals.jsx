@@ -44,9 +44,8 @@ function FindRentals() {
     setPriceFilters({});
   }
 
-  useEffect(
-    function () {
-      async function fetchProperties() {
+  useEffect(() => {
+      async function fetchProperties(){
         try {
           setLoading(true);
           setError("");
@@ -68,8 +67,8 @@ function FindRentals() {
 
           setProperties(data);
         } catch (error) {
-          // console.error("Error fetching properties:", error);
-          // setError("Failed to load properties.");
+          console.error("Error fetching properties:", error);
+          setError("Failed to load properties.");
         } finally {
           setLoading(false);
         }
@@ -100,22 +99,15 @@ function FindRentals() {
             className="flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-semibold text-gray-800 transition hover:bg-gray-100"
           >
             {showMap ? (
-              <>
-                <List size={18} />
-                List
-              </>
+              <><List size={18} />List</>
             ) : (
-              <>
-                <Map size={18} />
-                Map
-              </>
+              <><Map size={18} />Map</>
             )}
           </button>
 
           {!showMap && (
             <>
               <div className="h-6 w-px bg-gray-700" />
-
               <button className="flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-semibold text-gray-800 transition hover:bg-gray-100">
                 <ArrowUpDown size={18} />
                 Sort

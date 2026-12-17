@@ -13,7 +13,6 @@ class Property(models.Model):
         ("townhouse", "Townhouse"),
         ("land", "Land"),
     ]
-
     STATUS_CHOICES = [
         ("for_sale", "For Sale"),
         ("for_rent", "For Rent"),

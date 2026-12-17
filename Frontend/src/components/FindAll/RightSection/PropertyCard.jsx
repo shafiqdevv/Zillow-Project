@@ -15,7 +15,7 @@ import {
 import "swiper/css";
 import "swiper/css/pagination";
 
-function ResultCard({
+function PropertyCard({
   // Django fields
   image,
   bedrooms,
@@ -163,7 +163,7 @@ function ResultCard({
         )}
 
         {/* Top Badges */}
-        <div className="absolute left-3 top-3 z-10 flex flex-wrap items-center gap-1.5">
+        <div className="z-1 absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
 
           {property_type && (
             <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-gray-800 shadow">
@@ -192,7 +192,7 @@ function ResultCard({
             setIsFavorite(!isFavorite);
           }}
           aria-label="Toggle favorite"
-          className="absolute right-3 top-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur-sm transition hover:scale-110 hover:bg-black/50"
+          className="absolute right-3 top-3 z-1 flex h-10 w-10 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur-sm transition hover:scale-110 hover:bg-black/50"
         >
           {isFavorite ? (
             <FaHeart size={23} className="text-red-500" />
@@ -358,4 +358,4 @@ function ResultCard({
   );
 }
 
-export default ResultCard;
+export default PropertyCard;

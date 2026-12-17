@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import useClickOutside from "../../../Hooks/useClickOutside";
-import ResultList from "./ResultList";
+import PropertyList from "./PropertyList";
 
 function RightSection({ results = [], activeType = "rent" }) {
   const [sortBy, setSortBy] = useState("Homes for You");
@@ -72,7 +72,7 @@ const sortedResults = [...results].sort(function (a, b) {
           </button>
 
           {isOpen && (
-            <div className="absolute right-0 top-14 z-50 h-80 w-50 overflow-y-auto rounded-xl border border-gray-200 bg-white py-2 shadow-xl">
+            <div className="z-10 absolute right-0 top-14 h-80 w-50 overflow-y-auto rounded-xl border border-gray-200 bg-white py-2 shadow-xl">
               {sortOptions.map((option) => (
                 <button
                   key={option}
@@ -95,7 +95,7 @@ const sortedResults = [...results].sort(function (a, b) {
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto py-5">
-        <ResultList results={sortedResults} />
+        <PropertyList results={sortedResults} />
       </div>
     </div>
   );

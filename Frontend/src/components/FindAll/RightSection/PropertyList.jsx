@@ -1,13 +1,13 @@
 
-import ResultCard from "./ResultCard";
+import PropertyCard from "./PropertyCard";
 import Footer from "../../common/Footer";
 
-function ResultList({ results = [] }) {
+function PropertyList({ results = [] }) {
   return (
-    <div className="w-full">
+    <div className="w-full z-1">
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 gap-5">
         {results.map((card) => (
-          <ResultCard
+          <PropertyCard
             key={card.id}
             {...card}
           />
@@ -19,4 +19,4 @@ function ResultList({ results = [] }) {
   );
 }
 
-export default ResultList;
+export default PropertyList;
