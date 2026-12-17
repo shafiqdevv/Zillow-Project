@@ -1,6 +1,6 @@
 
-import Footer from "../Component/common/Footer";
-import AudienceSection from "../Component/PartnerWithZillow/AudienceSection";
+import Footer from "../components/common/Footer";
+import AudienceSection from "../components/PartnerWithZillow/AudienceSection";
 
 const industries = [
   {

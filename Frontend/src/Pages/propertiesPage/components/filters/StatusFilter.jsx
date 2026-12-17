@@ -1,42 +1,55 @@
 
-import { useRef, useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import useClickOutside from "../../../Hooks/useClickOutside";
+import useClickOutside from "../../../../Hooks/useClickOutside";
 
-function KindCategory({ activeType, onTypeChange }) {
+const OPTIONS = [
+  { label: "For sale", value: "buy" },
+  { label: "For rent", value: "rent" },
+  { label: "Sold", value: "sold" },
+];
+
+function StatusFilter({ activeType, onTypeChange }) {
   const [isOpen, setIsOpen] = useState(false);
   const [selected, setSelected] = useState(activeType);
 
-  const options = [
-    { label: "For sale", value: "buy" },
-    { label: "For rent", value: "rent" },
-    { label: "Sold", value: "sold" },
-  ];
+  const dropdownRef = useRef(null);
 
   useEffect(() => {
     setSelected(activeType);
   }, [activeType]);
 
-  const dropdownRef = useRef(null);
+  useEffect(() => {
+    function handleOutsideClick(event) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target)
+      ) {
+        setIsOpen(false);
+      }
+    }
 
-  function closeDropdown() {
+    document.addEventListener("mousedown", handleOutsideClick);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+    };
+  }, []);
+
+  function handleApply() {
+    onTypeChange(selected);
     setIsOpen(false);
   }
 
-  useClickOutside(dropdownRef, closeDropdown);
-
-  const handleApply = () => {
-    onTypeChange(selected);
-    setIsOpen(false);
-  };
-
   const selectedLabel =
-    options.find((option) => option.value === activeType)?.label;
+    OPTIONS.find((option) => option.value === activeType)?.label ||
+    "Select status";
 
   return (
-    <div ref={dropdownRef} className="relative w-fit z-200">
+    <div ref={dropdownRef} className="relative z-20 w-fit">
       <button
-        onClick={() => setIsOpen(!isOpen)}
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
         className={`flex h-10 min-w-35 items-center justify-center gap-2 rounded-xl border-2 font-semibold transition-all ${
           isOpen
             ? "border-[#0059FF] bg-blue-50"
@@ -55,8 +68,9 @@ function KindCategory({ activeType, onTypeChange }) {
       {isOpen && (
         <div className="absolute left-0 top-full z-50 mt-2 w-60 max-w-[calc(100vw-24px)] rounded-[28px] bg-white px-[22px] py-6 shadow-xl">
           <div className="space-y-3">
-            {options.map((option) => (
+            {OPTIONS.map((option) => (
               <button
+                type="button"
                 key={option.value}
                 onClick={() => setSelected(option.value)}
                 className="flex w-full items-center gap-3 text-left"
@@ -81,6 +95,7 @@ function KindCategory({ activeType, onTypeChange }) {
           </div>
 
           <button
+            type="button"
             onClick={handleApply}
             className="mt-10 h-10 w-full rounded-2xl bg-[#004FE8] text-lg font-bold text-white transition-colors hover:bg-[#003FC0] active:scale-[0.99]"
           >
@@ -92,4 +107,4 @@ function KindCategory({ activeType, onTypeChange }) {
   );
 }
 
-export default KindCategory;
+export default StatusFilter;

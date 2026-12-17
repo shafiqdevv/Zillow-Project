@@ -1,15 +1,15 @@
+import Footer from "../components/common/Footer";
+import FrequentlyQuestion from "../components/common/FrequentlyQuestion";
 
-import Footer from "../Component/common/Footer";
-import FrequentlyQuestion from "../Component/common/FrequentlyQuestion";
-import Find from "../Component/GetAMortgage/Find";
-import Get from "../Component/GetAMortgage/Get";
-import HomeLoansFooter from "../Component/GetAMortgage/HomeLoansFooter";
-import How from "../Component/GetAMortgage/How";
-import LearnMore from "../Component/GetAMortgage/LearnMore";
-import Testimonials from "../Component/GetAMortgage/Testimonials";
-import Why from "../Component/GetAMortgage/Why";
+import Find from "../components/GetAMortgage/Find";
+import Get from "../components/GetAMortgage/Get";
+import HomeLoansFooter from "../components/GetAMortgage/HomeLoansFooter";
+import How from "../components/GetAMortgage/How";
+import LearnMore from "../components/GetAMortgage/LearnMore";
+import Testimonials from "../components/GetAMortgage/Testimonials";
+import Why from "../components/GetAMortgage/Why";
 
-import mortgageQuestions from "../Component/GetAMortgage/mortgageQuestions";
+import mortgageQuestions from "../components/GetAMortgage/mortgageQuestions";
 
 function GetAMortgage() {
   return (

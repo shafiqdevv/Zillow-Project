@@ -1,5 +1,5 @@
 
-import Footer from "../Component/common/Footer";
+import Footer from "../components/common/Footer";
 
 function Inbox() {
   return (

@@ -1,6 +1,6 @@
 
-import PropertyCard from "./PropertyCard";
-import Footer from "../../common/Footer";
+import PropertyCard from "./PropertyCard/PropertyCard";
+import Footer from "../../../../components/common/Footer";
 
 function PropertyList({ results = [] }) {
   return (

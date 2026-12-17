@@ -1,15 +1,14 @@
-
-import Footer from "../Component/common/Footer";
-import sellQuestions from "../Component/SeeYourOption/sellQuestionsDataa";
-import BuildSmartSelling from "../Component/SeeYourOption/BuildSmartSelling";
-import CashOfferSection from "../Component/SeeYourOption/CashOfferSection";
-import FindYourAgentSection from "../Component/SeeYourOption/FindYourAgentSection";
-import ForSaleByOwnerSection from "../Component/SeeYourOption/ForSaleByOwnerSection";
-import PartnerAgentBenefits from "../Component/SeeYourOption/PartnerAgentBenefits";
-import SellingOptionsHero from "../Component/SeeYourOption/SellingOptionsHero";
-import SellingPathSection from "../Component/SeeYourOption/SellingPathSection";
-import SellingResourcesSection from "../Component/SeeYourOption/SellingResourcesSection";
-import FrequentlyQuestion from "../Component/common/FrequentlyQuestion";
+import Footer from "../components/common/Footer";
+import sellQuestions from "../components/SeeYourOption/sellQuestionsDataa";
+import BuildSmartSelling from "../components/SeeYourOption/BuildSmartSelling";
+import CashOfferSection from "../components/SeeYourOption/CashOfferSection";
+import FindYourAgentSection from "../components/SeeYourOption/FindYourAgentSection";
+import ForSaleByOwnerSection from "../components/SeeYourOption/ForSaleByOwnerSection";
+import PartnerAgentBenefits from "../components/SeeYourOption/PartnerAgentBenefits";
+import SellingOptionsHero from "../components/SeeYourOption/SellingOptionsHero";
+import SellingPathSection from "../components/SeeYourOption/SellingPathSection";
+import SellingResourcesSection from "../components/SeeYourOption/SellingResourcesSection";
+import FrequentlyQuestion from "../components/common/FrequentlyQuestion";
 
 function SeeYourOptionPage() {
   return (

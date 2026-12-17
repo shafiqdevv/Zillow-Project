@@ -1,37 +1,35 @@
 import { Route, Routes, useLocation, Navigate } from "react-router-dom";
 
-//admin
+// Admin
 import AdminLayout from "./admin/layouts/AdminLayout";
 import Dashboard from "./admin/pages/Dashboard";
 import Properties from "./admin/pages/Properties";
 import AddProperty from "./admin/pages/AddProperty";
 import AdminLogin from "./admin/pages/AdminLogin";
-import ProtectedRoute from "./admin/components/ProtectedRoute";
-
-// Layout Components
-import SideBar from "./Component/common/SideBar";
-import NavBar from "./Component/Navbar/NavBar";
-
-// Pages
-import FindLocalAgent from "./Pages/FindLocalAgent";
-import FindAnAgent from "./Pages/FindAnAgent";
-import Login from "./Pages/Login";
-import UpdatePage from "./Pages/UpdatePage";
-import Favorites from "./Pages/FavoritesPage";
-import Plan from "./Pages/Plan";
-import Inbox from "./Pages/Inbox";
-import GetAMortgage from "./Pages/GetAMortgage";
-import SeeYourOptionPage from "./Pages/SeeYourOption";
-import HomePage from "./Pages/HomePage";
-import FindRentals from "./Pages/FindRentals";
-
-// Partner Pages
-import PartnerWithZillow from "./Pages/PartnerWithZillow";
 import EditProperty from "./admin/pages/EditProperty";
 import Inquiries from "./admin/pages/Inquiries";
 import Settings from "./admin/pages/Settings";
 import Users from "./admin/pages/Users";
 import Tags from "./admin/pages/Tags";
+import ProtectedRoute from "./admin/components/ProtectedRoute";
+
+// Shared Components
+import SideBar from "./components/common/SideBar";
+import NavBar from "./components/navbar/NavBar";
+
+// Pages
+import HomePage from "./pages/HomePage";
+import PropertiesPage from "./pages/propertiesPage/PropertiesPage";
+import FindLocalAgent from "./pages/FindLocalAgent";
+import FindAnAgent from "./pages/FindAnAgent";
+import Login from "./pages/Login";
+import UpdatePage from "./pages/UpdatePage";
+import Favorites from "./pages/FavoritesPage";
+import Plan from "./pages/Plan";
+import Inbox from "./pages/Inbox";
+import GetAMortgage from "./pages/GetAMortgage";
+import SeeYourOptionPage from "./pages/SeeYourOption";
+import PartnerWithZillow from "./pages/PartnerWithZillow";
 
 function AppLayout({ children, fillScreen = false }) {
   return (
@@ -88,7 +86,7 @@ function App() {
           path="/search"
           element={
             <AppLayout fillScreen>
-              <FindRentals />
+              <PropertiesPage />
             </AppLayout>
           }
         />
