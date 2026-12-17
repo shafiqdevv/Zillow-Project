@@ -1,5 +1,5 @@
 
-function Get() {
+function MortgageHero() {
   return (
     <section className="w-full overflow-hidden bg-white">
       <div className="mx-auto flex max-w-7xl flex-col-reverse items-center justify-between gap-10 px-5 py-12 sm:px-8 md:py-16 lg:flex-row lg:gap-16 lg:px-12 lg:py-20">
@@ -55,4 +55,4 @@ function Get() {
   );
 }
 
-export default Get;
+export default MortgageHero;

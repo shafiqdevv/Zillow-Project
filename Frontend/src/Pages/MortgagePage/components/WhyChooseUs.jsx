@@ -1,5 +1,5 @@
 
-function Why() {
+function WhyChooseUs() {
   const features = [
     {
       image:
@@ -82,5 +82,5 @@ function Why() {
   );
 }
 
-export default Why;
+export default WhyChooseUs;
 

@@ -27,7 +27,7 @@ import UpdatePage from "./pages/UpdatePage";
 import Favorites from "./pages/FavoritesPage";
 import Plan from "./pages/Plan";
 import Inbox from "./pages/Inbox";
-import GetAMortgage from "./pages/GetAMortgage";
+import MortgagePage from "./pages/MortgagePage/MortgagePage";
 import SeeYourOptionPage from "./pages/SeeYourOption";
 import PartnerWithZillow from "./pages/PartnerWithZillow";
 
@@ -144,7 +144,7 @@ function App() {
           path="/getAMortgage"
           element={
             <AppLayout>
-              <GetAMortgage />
+              <MortgagePage />
             </AppLayout>
           }
         />

@@ -185,7 +185,7 @@ function CityIllustration() {
 // MAIN FOOTER COMPONENT
 // ==========================================
 
-function HomeLoansFooter() {
+function MortgageFooter() {
   return (
     <footer className="w-full overflow-hidden bg-white">
 
@@ -325,4 +325,4 @@ function HomeLoansFooter() {
   );
 }
 
-export default HomeLoansFooter;
+export default MortgageFooter;

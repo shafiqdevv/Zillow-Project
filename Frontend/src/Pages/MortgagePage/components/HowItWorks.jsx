@@ -1,5 +1,5 @@
 
-function How() {
+function HowItWorks() {
   return (
     <section className="w-full bg-[#F7F9FC] px-5 py-16 sm:px-8 sm:py-20 lg:py-24">
       <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
@@ -28,4 +28,4 @@ function How() {
   );
 }
 
-export default How;
+export default HowItWorks;

@@ -67,7 +67,7 @@ const mortgageOptions = [
   },
 ];
 
-function Find() {
+function FindMortgage() {
   return (
     <section className="w-full bg-white px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
 
@@ -207,4 +207,4 @@ function Find() {
   );
 }
 
-export default Find;
+export default FindMortgage;
