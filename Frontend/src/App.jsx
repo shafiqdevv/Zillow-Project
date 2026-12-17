@@ -21,7 +21,7 @@ import NavBar from "./components/navbar/NavBar";
 import HomePage from "./pages/HomePage";
 import PropertiesPage from "./pages/propertiesPage/PropertiesPage";
 import FindLocalAgent from "./pages/FindLocalAgent";
-import FindAnAgent from "./pages/FindAnAgent";
+import FindAnAgentPage from "./pages/FindAnAgent/FindAnAgentPage";
 import Login from "./pages/Login";
 import UpdatePage from "./pages/UpdatePage";
 import Favorites from "./pages/FavoritesPage";
@@ -97,7 +97,7 @@ function App() {
           path="/findAnAgent"
           element={
             <AppLayout>
-              <FindAnAgent />
+              <FindAnAgentPage />
             </AppLayout>
           }
         />

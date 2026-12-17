@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import Search from "../common/Search";
+import Search from "../../../components/common/Search";
 
 function HeroAgent() {
   const [activeTab, setActiveTab] = useState("name");
