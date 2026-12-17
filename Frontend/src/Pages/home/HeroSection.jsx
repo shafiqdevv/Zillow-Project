@@ -1,5 +1,5 @@
 
-import Search from "../common/Search";
+import Search from "../../components/common/Search";
 import { motion } from "motion/react";
 
 function HeroSection() {

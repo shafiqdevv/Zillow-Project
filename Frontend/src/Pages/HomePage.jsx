@@ -1,9 +1,9 @@
 import Footer from "../components/common/Footer";
-import HeroSection from "../components/Home/HeroSection";
-import LastSection from "../components/Home/LastSection";
-import Section1 from "../components/Home/Section1";
-import Section2 from "../components/Home/Section2";
-import HomeActionCards from "../components/Home/Section3";
+import HeroSection from "./home/HeroSection";
+import LastSection from "./home/LastSection";
+import Section1 from "./home/Section1";
+import Section2 from "./home/Section2";
+import HomeActionCards from "./home/Section3";
 function HomePage() {
   return (
     <>

@@ -1,5 +1,5 @@
 
-import GetYourBuyAbility from "../GetYourBuyAbility/GetYourBuyAbility";
+import GetYourBuyAbility from "../../components/GetYourBuyAbility/GetYourBuyAbility";
 
 const images = [
   {
