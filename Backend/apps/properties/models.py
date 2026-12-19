@@ -34,8 +34,8 @@ class Property(models.Model):
     address = models.CharField(max_length=255)
     zip_code = models.CharField(max_length=20)
     latitude = models.DecimalField(
-        max_digits=9,
-        decimal_places=6,
+        max_digits=50,
+        decimal_places=30,
         validators=[
             MinValueValidator(-90),
             MaxValueValidator(90)
@@ -44,8 +44,8 @@ class Property(models.Model):
         blank=True
     )
     longitude = models.DecimalField(
-        max_digits=9,
-        decimal_places=6,
+        max_digits=50,
+        decimal_places=30,
         validators=[
             MinValueValidator(-180),
             MaxValueValidator(180)

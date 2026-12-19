@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import PropertyForm from "../components/PropertyForm";
+import PropertyForm from "../components/PropertyForm/PropertyForm";
 import Notification from "../components/Notification";
 
 import { createProperty } from "../../services/propertyService";

@@ -230,7 +230,7 @@ function PropertyForm({
         </div>
 
         <div className="h-[400px] w-full rounded-xl overflow-hidden">
-          <MapSection
+          <PropertyMap
             mode="select"
             latitude={formData.latitude}
             longitude={formData.longitude}
