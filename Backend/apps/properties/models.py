@@ -1,7 +1,6 @@
 
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
-from django.conf import settings
 
 
 class Property(models.Model):
@@ -13,6 +12,7 @@ class Property(models.Model):
         ("townhouse", "Townhouse"),
         ("land", "Land"),
     ]
+
     STATUS_CHOICES = [
         ("for_sale", "For Sale"),
         ("for_rent", "For Rent"),
@@ -33,6 +33,7 @@ class Property(models.Model):
 
     address = models.CharField(max_length=255)
     zip_code = models.CharField(max_length=20)
+
     latitude = models.DecimalField(
         max_digits=50,
         decimal_places=30,
@@ -43,6 +44,7 @@ class Property(models.Model):
         null=True,
         blank=True
     )
+
     longitude = models.DecimalField(
         max_digits=50,
         decimal_places=30,
@@ -53,18 +55,13 @@ class Property(models.Model):
         null=True,
         blank=True
     )
-    
-    # Property details
-    bedrooms = models.PositiveIntegerField(
-        default=0,
-        validators=[MinValueValidator(0)]
-    )
+
+    bedrooms = models.PositiveIntegerField(default=0)
 
     bathrooms = models.DecimalField(
         max_digits=4,
         decimal_places=1,
-        default=0,
-        validators=[MinValueValidator(0)]
+        default=0
     )
 
     area = models.PositiveIntegerField(
@@ -72,11 +69,7 @@ class Property(models.Model):
         help_text="Area in square feet (minimum 1)"
     )
 
-    garage_spaces = models.PositiveIntegerField(
-        default=0,
-        validators=[MinValueValidator(0)]
-    )
-
+    garage_spaces = models.PositiveIntegerField(default=0)
     has_swimming_pool = models.BooleanField(default=False)
 
     property_type = models.CharField(
@@ -89,6 +82,7 @@ class Property(models.Model):
         choices=STATUS_CHOICES,
         default="for_sale"
     )
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -108,37 +102,3 @@ class PropertyImage(models.Model):
 
     def __str__(self):
         return f"Image for {self.property.address}"
-
-
-class Customer(models.Model):
-
-    user = models.OneToOneField(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        related_name="customer"
-    )
-
-    phone = models.CharField(max_length=20, blank=True)
-
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    def __str__(self):
-        return self.user.username
-
-
-class Address(models.Model):
-
-    customer = models.ForeignKey(
-        Customer,
-        on_delete=models.CASCADE,
-        related_name="addresses"
-    )
-
-    street = models.CharField(max_length=255)
-    city = models.CharField(max_length=100)
-    state = models.CharField(max_length=100, blank=True)
-    zip_code = models.CharField(max_length=20)
-    country = models.CharField(max_length=100)
-
-    def __str__(self):
-        return f"{self.street}, {self.city}"

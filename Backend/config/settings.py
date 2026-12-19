@@ -38,6 +38,9 @@ INSTALLED_APPS = [
     "apps.properties",
     'apps.likes.apps.LikesConfig',
     'apps.tags.apps.TagsConfig',
+    "apps.users.apps.UsersConfig",
+    "apps.agents.apps.AgentsConfig",
+    
     "rest_framework",
     "rest_framework_simplejwt",
     "corsheaders",

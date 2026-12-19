@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Property, PropertyImage, Customer, Address
+from .models import Property, PropertyImage
 
 
 @admin.register(Property)
@@ -26,5 +26,3 @@ class PropertyAdmin(admin.ModelAdmin):
 
 
 admin.site.register(PropertyImage)
-admin.site.register(Customer)
-admin.site.register(Address)
