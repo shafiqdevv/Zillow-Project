@@ -25,7 +25,7 @@ import FindAnAgentPage from "./pages/FindAnAgent/FindAnAgentPage";
 import Login from "./pages/Login";
 import UpdatePage from "./pages/UpdatePage";
 import Favorites from "./pages/FavoritesPage";
-import Plan from "./pages/Plan";
+import Plan from "./pages/plan/Plan";
 import Inbox from "./pages/Inbox";
 import MortgagePage from "./pages/MortgagePage/MortgagePage";
 import SeeYourOptionPage from "./pages/SeeYourOption";

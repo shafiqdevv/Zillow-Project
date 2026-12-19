@@ -1,9 +1,9 @@
-import StartPlan from "../components/Plan/StartPlan";
-import FinancialSnapshot from "../components/Plan/FinancialSnapshot";
-import BuildYourTeam from "../components/Plan/BuildYourTeam";
-import UnderstandProcess from "../components/Plan/UnderstandProcess";
-import GetYourBuyAbility from "../components/GetYourBuyAbility/GetYourBuyAbility";
-import Footer from "../components/common/Footer";
+import StartPlan from "./components/StartPlan";
+import FinancialSnapshot from "./components/FinancialSnapshot";
+import BuildYourTeam from "./components/BuildYourTeam";
+import UnderstandProcess from "./components/UnderstandProcess";
+import GetYourBuyAbility from "../../components/GetYourBuyAbility/GetYourBuyAbility";
+import Footer from "../../components/common/Footer";
 
 export default function Plan() {
   return (
