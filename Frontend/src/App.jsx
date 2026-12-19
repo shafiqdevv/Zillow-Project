@@ -28,8 +28,8 @@ import Favorites from "./pages/FavoritesPage";
 import Plan from "./pages/plan/Plan";
 import Inbox from "./pages/Inbox";
 import MortgagePage from "./pages/MortgagePage/MortgagePage";
-import SeeYourOptionPage from "./pages/SeeYourOption";
-import PartnerWithZillow from "./pages/PartnerWithZillow";
+import SeeYourOptionPage from "./pages/seeYourOption/SeeYourOption";
+import PartnerWithZillow from "./pages/PartnerWithZillow/PartnerWithZillow";
 
 function AppLayout({ children, fillScreen = false }) {
   return (
