@@ -5,7 +5,7 @@ import {
   titles,
   dropDownsContents,
 } from "./LastSectionData";
-import useClickOutside from "../../Hooks/useClickOutside";
+import useClickOutside from "../../../Hooks/useClickOutside";
 
 function LastSection() {
   const [isOpen, setIsOpen] = useState(false);

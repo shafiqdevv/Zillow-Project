@@ -18,7 +18,7 @@ import SideBar from "./components/common/SideBar";
 import NavBar from "./components/navbar/NavBar";
 
 // Pages
-import HomePage from "./pages/HomePage";
+import HomePage from "./pages/home/HomePage";
 import PropertiesPage from "./pages/propertiesPage/PropertiesPage";
 import FindLocalAgent from "./pages/FindLocalAgent";
 import FindAnAgentPage from "./pages/FindAnAgent/FindAnAgentPage";
